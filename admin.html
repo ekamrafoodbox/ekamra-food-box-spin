@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#71070d">
+<title>EKAMRA FOOD BOX | Staff Admin</title>
+<style>
+:root{--red:#c91f19;--gold:#f8cf48;--cream:#fff7df;--maroon:#71070d;--ink:#3b130d}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:20px 14px;font-family:system-ui,Arial,sans-serif;background:linear-gradient(145deg,#65050a,#a91517 60%,#ed9d25);color:var(--ink)}
+main{max-width:540px;margin:auto}.head{text-align:center;background:var(--maroon);border:3px solid var(--gold);border-radius:20px;padding:20px;color:var(--gold)}.head h1{margin:0;font-size:25px}.head p{margin:6px 0 0;color:#fff1c8;font-weight:800;letter-spacing:2px}
+.card{margin-top:18px;background:var(--cream);border:3px solid var(--gold);border-radius:20px;padding:20px;box-shadow:0 8px 0 #4c0508}
+h2{margin:0 0 14px;color:var(--maroon)}label{display:block;font-size:14px;font-weight:800;margin:13px 0 6px}input{width:100%;padding:14px;border:2px solid #d7a735;border-radius:11px;font-size:16px;background:white;color:#25110d}
+button{border:0;border-radius:30px;background:var(--red);color:white;padding:14px 18px;font-size:16px;font-weight:900;cursor:pointer;width:100%;margin-top:14px}button:disabled{opacity:.55;cursor:wait}.secondary{background:#6b120f}.status{min-height:22px;font-size:14px;font-weight:750;color:#8c160f;margin:12px 0 0}.muted{font-size:12px;color:#765c43;line-height:1.5}.hidden{display:none!important}.codebox{background:white;border:2px dashed #b92719;border-radius:14px;padding:16px;text-align:center;margin-top:16px}.code{font:900 26px ui-monospace,monospace;letter-spacing:2px;color:#8b100e;overflow-wrap:anywhere}.small{font-size:12px;color:#765c43}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions button{font-size:14px;padding:12px}.foot{text-align:center;color:#fff1c8;font-size:12px;margin:18px 0}
+</style>
+</head>
+<body><main>
+<header class="head"><h1>EKAMRA FOOD BOX</h1><p>STAFF ADMIN DASHBOARD</p></header>
+<section class="card" id="loginCard">
+<h2>Staff Login</h2>
+<label for="email">Staff email</label><input id="email" type="email" value="jmassocietes@gmail.com" autocomplete="username">
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Your Supabase account password">
+<button id="loginBtn">LOGIN SECURELY</button>
+<p class="status" id="loginStatus" aria-live="polite"></p>
+<p class="muted">Only the authorised EKAMRA FOOD BOX staff email can generate Spin Codes. Your password is sent directly to Supabase Auth and is not stored by this page.</p>
+</section>
+<section class="card hidden" id="dashboard">
+<div class="actions"><div><b>STAFF ACCOUNT</b><div class="small" id="staffEmail"></div></div><button class="secondary" id="logoutBtn" style="margin:0">LOG OUT</button></div>
+<h2 style="margin-top:22px">Generate New Spin Code</h2>
+<label for="phone">Customer WhatsApp mobile number</label><input id="phone" type="tel" inputmode="tel" maxlength="15" placeholder="10-digit Indian mobile number">
+<label for="order">Confirmed Order ID</label><input id="order" type="text" maxlength="60" placeholder="Example: EFB-ORDER-002">
+<button id="generateBtn">GENERATE CODE</button>
+<p class="status" id="genStatus" aria-live="polite"></p>
+<div class="codebox hidden" id="codeBox">
+<div class="small">NEW ONE-TIME SPIN CODE</div><div class="code" id="generatedCode"></div>
+<div class="small" id="codeDetails" style="margin-top:8px"></div>
+<div class="actions"><button id="copyBtn">COPY CODE</button><button id="waBtn">OPEN WHATSAPP</button></div>
+</div>
+<p class="muted">Each order ID can be used only once. Each customer mobile number is eligible for one spin every 10 days. Share the generated code only with the customer who placed the confirmed order.</p>
+</section>
+<p class="foot">Private staff tool • EKAMRA FOOD BOX</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* Use the same Supabase Project URL and publishable key as your customer website.
+   Never place a Supabase secret/service_role key in this public file. */
+const SUPABASE_URL="PASTE_SUPABASE_PROJECT_URL";
+const SUPABASE_PUBLISHABLE_KEY="PASTE_SUPABASE_PUBLISHABLE_KEY";
+const configured=SUPABASE_URL.startsWith("https://")&&!SUPABASE_URL.includes("PASTE_")&&!SUPABASE_PUBLISHABLE_KEY.includes("PASTE_");
+const sb=configured?window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY):null;
+const $=id=>document.getElementById(id);
+let latestCode="",latestPhone="";
+function showDashboard(user){$("loginCard").classList.add("hidden");$("dashboard").classList.remove("hidden");$("staffEmail").textContent=user.email||""}
+async function restore(){if(!sb){$("loginStatus").textContent="Setup required: add your Supabase Project URL and publishable key in admin.html.";return}const {data}=await sb.auth.getSession();if(data.session){if(data.session.user.email!=="jmassocietes@gmail.com"){await sb.auth.signOut();$("loginStatus").textContent="Staff access denied.";return}showDashboard(data.session.user)}}
+$("loginBtn").onclick=async()=>{if(!sb){$("loginStatus").textContent="Add Supabase URL and publishable key in admin.html first.";return}const email=$("email").value.trim().toLowerCase(),password=$("password").value;if(email!=="jmassocietes@gmail.com"){$("loginStatus").textContent="This staff account is not authorised.";return}if(!password){$("loginStatus").textContent="Enter your password.";return}$("loginBtn").disabled=true;$("loginStatus").textContent="Signing in…";const {data,error}=await sb.auth.signInWithPassword({email,password});$("loginBtn").disabled=false;if(error){$("loginStatus").textContent=error.message;return}if(data.user.email!=="jmassocietes@gmail.com"){await sb.auth.signOut();$("loginStatus").textContent="Staff access denied.";return}showDashboard(data.user)};
+$("logoutBtn").onclick=async()=>{await sb.auth.signOut();$("dashboard").classList.add("hidden");$("loginCard").classList.remove("hidden");$("password").value="";$("genStatus").textContent="";$("codeBox").classList.add("hidden")};
+$("generateBtn").onclick=async()=>{const raw=$("phone").value.replace(/\D/g,"");let phone=raw;if(phone.length===10)phone="91"+phone;if(!/^91[6-9]\d{9}$/.test(phone)){$("genStatus").textContent="Enter a valid 10-digit Indian mobile number.";return}const order=$("order").value.trim();if(order.length<3){$("genStatus").textContent="Enter the confirmed order ID.";return}$("generateBtn").disabled=true;$("genStatus").textContent="Generating secure code…";$("codeBox").classList.add("hidden");const {data,error}=await sb.rpc("generate_ekamra_staff_code",{p_phone:phone,p_order_reference:order});$("generateBtn").disabled=false;if(error){$("genStatus").textContent=error.message;return}if(!data||!data.length){$("genStatus").textContent="No code returned. Please try again.";return}latestCode=data[0].spin_code;latestPhone=phone;$("generatedCode").textContent=latestCode;$("codeDetails").textContent="Order: "+data[0].order_reference+" • Mobile: "+phone;$("codeBox").classList.remove("hidden");$("genStatus").textContent="Spin Code generated and saved successfully."};
+$("copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText(latestCode);$("copyBtn").textContent="COPIED!"}catch(e){$("copyBtn").textContent="Copy manually"}};
+$("waBtn").onclick=()=>{const msg="🎉 Your EKAMRA FOOD BOX order is confirmed!%0A%0AYour one-time Spin & Win Code: "+encodeURIComponent(latestCode)+"%0A%0AOpen the Spin & Win page: "+encodeURIComponent(location.origin+location.pathname.replace(/admin\.html$/,""))+"%0AEnter your WhatsApp mobile number and this code. One spin every 10 days. ❤️";window.open("https://wa.me/"+latestPhone+"?text="+msg,"_blank","noopener")};
+restore();
+</script></body></html>
