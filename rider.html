@@ -67,8 +67,7 @@ async function loadProfile(){
  const p=data[0];
 // Clear old profile error after successful profile lookup
 $('portalStatus').textContent = '';
-isApproved=p.is_approved;
-isOnline=p.is_online;
+isApproved=p.is_approved;isOnline=p.is_online;
  $('riderName').textContent=p.full_name;$('riderPhone').textContent=p.phone+' • '+p.vehicle_number;
  $('pendingBox').classList.toggle('hidden',isApproved);$('approvedBox').classList.toggle('hidden',!isApproved);
  $('onlineLabel').textContent=isOnline?'ONLINE':'OFFLINE';
