@@ -10,6 +10,17 @@
 .daily-table th,.daily-table td{padding:9px 7px;border-bottom:1px solid #eadcae;text-align:left;white-space:nowrap}
 .daily-table th{background:#71070d;color:#fff7df}
 
+
+.money-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}
+.money-card{background:#fff7df;border:1px solid #e1c46e;border-radius:11px;padding:11px}
+.money-card span{display:block;font-size:12px;color:#765c43;font-weight:700}
+.money-card strong{display:block;font-size:22px;color:#71070d;margin-top:3px;overflow-wrap:anywhere}
+.sales-form{background:#fff;border:1px solid #e1c46e;border-radius:12px;padding:14px;margin-top:12px}
+.sales-form input{padding:11px;font-size:15px}
+.sales-form .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.profit-preview{background:#e7f6e9;border-radius:10px;padding:12px;margin-top:12px;font-weight:900;color:#176b35}
+@media(max-width:390px){.sales-form .field-grid{grid-template-columns:1fr}}
+
 </style></head><body><main>
 <header class="head"><h1>EKAMRA FOOD BOX</h1><p>STAFF ADMIN DASHBOARD</p></header>
 <section class="card" id="loginCard"><h2>Staff Login</h2><label>Staff email</label><input id="email" type="email" value="jmassocietes@gmail.com" autocomplete="username"><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Your Supabase account password"><button id="loginBtn">LOGIN SECURELY</button><p class="status" id="loginStatus"></p><p class="muted">Only the authorised staff email can generate and redeem codes. Password is sent directly to Supabase Auth.</p></section>
@@ -33,6 +44,38 @@
   <div style="overflow-x:auto"><table class="daily-table"><thead><tr><th>Date</th><th>Orders</th><th>Coupons</th><th>Redeemed</th></tr></thead><tbody id="dailyRows"><tr><td colspan="4">Loading...</td></tr></tbody></table></div>
   <p class="status" id="statsStatus" aria-live="polite"></p>
 </section>
+
+<section class="box" id="salesPanel" style="border-style:solid;text-align:left;margin-top:18px">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0">Sales & Profit Overview</h2><button id="refreshSales" class="secondary" style="width:auto;margin:0;padding:9px 14px">REFRESH</button></div>
+ <p class="small">Amounts in Indian Rupees (₹). Enter each confirmed order once.</p>
+ <div class="money-grid">
+  <div class="money-card"><span>Total Sales</span><strong id="totalSales">₹0</strong></div>
+  <div class="money-card"><span>Today's Sales</span><strong id="todaySales">₹0</strong></div>
+  <div class="money-card"><span>Total Expenses</span><strong id="totalExpenses">₹0</strong></div>
+  <div class="money-card"><span>Today's Expenses</span><strong id="todayExpenses">₹0</strong></div>
+  <div class="money-card"><span>Total Profit</span><strong id="totalProfit">₹0</strong></div>
+  <div class="money-card"><span>Today's Profit</span><strong id="todayProfit">₹0</strong></div>
+ </div>
+ <h3 style="color:#71070d;margin:18px 0 8px">Record Confirmed Sale</h3>
+ <div class="sales-form">
+  <label for="saleOrder">Confirmed Order ID</label><input id="saleOrder" maxlength="60" placeholder="Example: EFB-ORDER-004">
+  <label for="salePhone">Customer mobile (optional)</label><input id="salePhone" type="tel" inputmode="tel" maxlength="15" placeholder="10-digit mobile number">
+  <div class="field-grid">
+   <div><label for="saleAmount">Order amount (₹)</label><input id="saleAmount" type="number" min="0" step="0.01" placeholder="0.00"></div>
+   <div><label for="foodCost">Food cost (₹)</label><input id="foodCost" type="number" min="0" step="0.01" value="0"></div>
+   <div><label for="packCost">Packaging (₹)</label><input id="packCost" type="number" min="0" step="0.01" value="0"></div>
+   <div><label for="deliveryCost">Delivery (₹)</label><input id="deliveryCost" type="number" min="0" step="0.01" value="0"></div>
+   <div><label for="otherCost">Other expenses (₹)</label><input id="otherCost" type="number" min="0" step="0.01" value="0"></div>
+  </div>
+  <div class="profit-preview">Estimated profit: <span id="profitPreview">₹0.00</span></div>
+  <button id="saveSaleBtn">SAVE SALE & EXPENSES</button>
+  <p class="status" id="saleStatus" aria-live="polite"></p>
+  <p class="muted">Use the same Order ID entered while generating the customer's spin code. Each Order ID can be recorded only once. Coupons/discounts should already be reflected in the amount actually collected.</p>
+ </div>
+ <h3 style="color:#71070d;margin:18px 0 8px">Last 7 Days Sales & Profit</h3>
+ <div style="overflow-x:auto"><table class="daily-table"><thead><tr><th>Date</th><th>Orders</th><th>Sales</th><th>Expenses</th><th>Profit</th></tr></thead><tbody id="salesDailyRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div>
+ <p class="status" id="salesStatus" aria-live="polite"></p>
+</section>
 <div class="tabs"><button id="tabGenerate" class="active">GENERATE CODE</button><button id="tabVerify">VERIFY COUPON</button></div>
 <div id="generatePanel"><h2>Generate New Spin Code</h2><label>Customer WhatsApp mobile number</label><input id="phone" type="tel" inputmode="tel" maxlength="15" placeholder="10-digit Indian mobile number"><label>Confirmed Order ID</label><input id="order" type="text" maxlength="60" placeholder="Example: EFB-ORDER-002"><button id="generateBtn">GENERATE CODE</button><p class="status" id="genStatus"></p><div class="box hidden" id="codeBox"><div class="small">NEW ONE-TIME SPIN CODE</div><div class="code" id="generatedCode"></div><div class="small" id="codeDetails"></div><div class="actions"><button id="copyBtn">COPY CODE</button><button id="waBtn">OPEN WHATSAPP</button></div></div></div>
 <div id="verifyPanel" class="hidden"><h2>Coupon Verify & Redeem</h2><label>Customer coupon code</label><input id="couponInput" type="text" maxlength="40" placeholder="Example: EFB-513D430878"><button id="verifyBtn">VERIFY COUPON</button><p class="status" id="verifyStatus"></p><div class="box hidden" id="couponBox"><span id="couponBadge" class="pill">VALID • NOT REDEEMED</span><div class="data"><b>Coupon</b><span id="vCoupon"></span><b>Offer</b><span id="vPrize"></span><b>Customer mobile</b><span id="vPhone"></span><b>Won on</b><span id="vCreated"></span><b>Redeemed on</b><span id="vRedeemed"></span></div><button class="green" id="redeemBtn">MARK AS REDEEMED</button><p class="muted">Click only after the offer has actually been given. Redemption cannot be undone.</p></div></div>
@@ -40,8 +83,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const SUPABASE_URL="https://dvjvzlozfdyiqdnkirkj.supabase.co";const SUPABASE_PUBLISHABLE_KEY="sb_publishable_SlM0kb4utNLCwQYfuhiN8A_Xj6ZrFe9";const STAFF_EMAIL="jmassocietes@gmail.com";const configured=SUPABASE_URL.startsWith("https://")&&!SUPABASE_URL.includes("PASTE_")&&!SUPABASE_PUBLISHABLE_KEY.includes("PASTE_");const sb=configured?window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY):null;const $=id=>document.getElementById(id);let latestCode="",latestPhone="",currentCoupon=null;
 function showDashboard(u){$("loginCard").classList.add("hidden");$("dashboard").classList.remove("hidden");$("staffEmail").textContent=u.email||""}function tab(g){$("generatePanel").classList.toggle("hidden",!g);$("verifyPanel").classList.toggle("hidden",g);$("tabGenerate").classList.toggle("active",g);$("tabVerify").classList.toggle("active",!g)}
-async function restore(){if(!sb){$("loginStatus").textContent="Setup required: add Supabase URL and publishable key in admin.html.";return}const {data}=await sb.auth.getSession();if(data.session){if((data.session.user.email||"").toLowerCase()!==STAFF_EMAIL){await sb.auth.signOut();return}showDashboard(data.session.user);loadStats()}}
-$("loginBtn").onclick=async()=>{if(!sb)return $("loginStatus").textContent="Add Supabase URL and publishable key first.";let email=$("email").value.trim().toLowerCase(),password=$("password").value;if(email!==STAFF_EMAIL)return $("loginStatus").textContent="Staff access denied.";if(!password)return $("loginStatus").textContent="Enter password."; $("loginBtn").disabled=true;let {data,error}=await sb.auth.signInWithPassword({email,password});$("loginBtn").disabled=false;if(error)return $("loginStatus").textContent=error.message;if((data.user.email||"").toLowerCase()!==STAFF_EMAIL){await sb.auth.signOut();return $("loginStatus").textContent="Staff access denied."}showDashboard(data.user);loadStats()};
+async function restore(){if(!sb){$("loginStatus").textContent="Setup required: add Supabase URL and publishable key in admin.html.";return}const {data}=await sb.auth.getSession();if(data.session){if((data.session.user.email||"").toLowerCase()!==STAFF_EMAIL){await sb.auth.signOut();return}showDashboard(data.session.user);loadStats();loadSales()}}
+$("loginBtn").onclick=async()=>{if(!sb)return $("loginStatus").textContent="Add Supabase URL and publishable key first.";let email=$("email").value.trim().toLowerCase(),password=$("password").value;if(email!==STAFF_EMAIL)return $("loginStatus").textContent="Staff access denied.";if(!password)return $("loginStatus").textContent="Enter password."; $("loginBtn").disabled=true;let {data,error}=await sb.auth.signInWithPassword({email,password});$("loginBtn").disabled=false;if(error)return $("loginStatus").textContent=error.message;if((data.user.email||"").toLowerCase()!==STAFF_EMAIL){await sb.auth.signOut();return $("loginStatus").textContent="Staff access denied."}showDashboard(data.user);loadStats();loadSales()};
 $("logoutBtn").onclick=async()=>{await sb.auth.signOut();$("dashboard").classList.add("hidden");$("loginCard").classList.remove("hidden");$("password").value=""};$("tabGenerate").onclick=()=>tab(true);$("tabVerify").onclick=()=>tab(false);
 $("generateBtn").onclick=async()=>{let p=$("phone").value.replace(/\D/g,"");if(p.length===10)p="91"+p;if(!/^91[6-9]\d{9}$/.test(p))return $("genStatus").textContent="Enter valid 10-digit Indian mobile number.";let o=$("order").value.trim();if(o.length<3)return $("genStatus").textContent="Enter confirmed order ID."; $("generateBtn").disabled=true;$("genStatus").textContent="Generating…";$("codeBox").classList.add("hidden");let {data,error}=await sb.rpc("generate_ekamra_staff_code",{p_phone:p,p_order_reference:o});$("generateBtn").disabled=false;if(error)return $("genStatus").textContent=error.message;if(!data?.length)return $("genStatus").textContent="No code returned.";latestCode=data[0].spin_code;latestPhone=p;$("generatedCode").textContent=latestCode;$("codeDetails").textContent="Order: "+data[0].order_reference+" • Mobile: "+p;$("codeBox").classList.remove("hidden");$("genStatus").textContent="Spin Code generated and saved.";loadStats()};
 $("copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText(latestCode);$("copyBtn").textContent="COPIED!"}catch(e){$("copyBtn").textContent="Copy manually"}};
@@ -71,6 +114,14 @@ async function loadStats(){
   $("statsStatus").textContent="Updated successfully.";
 }
 $("refreshStats").onclick=loadStats;
+
+
+const inr=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(Number(n||0));
+function updateProfitPreview(){const a=Number($('saleAmount').value||0),c=['foodCost','packCost','deliveryCost','otherCost'].reduce((s,id)=>s+Number($(id).value||0),0);$('profitPreview').textContent=inr(a-c)}
+['saleAmount','foodCost','packCost','deliveryCost','otherCost'].forEach(id=>$(id).addEventListener('input',updateProfitPreview));
+async function loadSales(){if(!sb){$('salesStatus').textContent='Supabase settings are missing.';return}$('refreshSales').disabled=true;$('salesStatus').textContent='Updating sales report...';const [sum,days]=await Promise.all([sb.rpc('ekamra_staff_sales_summary'),sb.rpc('ekamra_staff_sales_daily_summary',{p_days:7})]);$('refreshSales').disabled=false;if(sum.error){$('salesStatus').textContent='Sales summary error: '+sum.error.message;return}if(days.error){$('salesStatus').textContent='Daily sales error: '+days.error.message;return}const s=sum.data&&sum.data[0];if(!s){$('salesStatus').textContent='No sales summary returned.';return}$('totalSales').textContent=inr(s.total_sales);$('todaySales').textContent=inr(s.today_sales);$('totalExpenses').textContent=inr(s.total_expenses);$('todayExpenses').textContent=inr(s.today_expenses);$('totalProfit').textContent=inr(s.total_profit);$('todayProfit').textContent=inr(s.today_profit);const rows=days.data||[];$('salesDailyRows').innerHTML=rows.length?rows.map(r=>'<tr><td>'+new Date(r.day+'T00:00:00+05:30').toLocaleDateString('en-IN')+'</td><td>'+r.orders+'</td><td>'+inr(r.sales)+'</td><td>'+inr(r.expenses)+'</td><td>'+inr(r.profit)+'</td></tr>').join(''):'<tr><td colspan="5">No recorded sales in this period.</td></tr>';$('salesStatus').textContent='Sales report updated successfully.'}
+$('refreshSales').onclick=loadSales;
+$('saveSaleBtn').onclick=async()=>{const order=$('saleOrder').value.trim(),phone=$('salePhone').value.replace(/\D/g,'');const amount=Number($('saleAmount').value);const food=Number($('foodCost').value||0),pack=Number($('packCost').value||0),delivery=Number($('deliveryCost').value||0),other=Number($('otherCost').value||0);if(order.length<3)return $('saleStatus').textContent='Enter the confirmed Order ID.';if(!Number.isFinite(amount)||amount<=0)return $('saleStatus').textContent='Enter an order amount greater than zero.';if([food,pack,delivery,other].some(v=>!Number.isFinite(v)||v<0))return $('saleStatus').textContent='Costs must be zero or greater.';if(phone&&phone.length!==10&&phone.length!==12)return $('saleStatus').textContent='Enter a valid mobile number or leave it blank.';if(!confirm('Save this sale? Check order amount and all expenses first.'))return;$('saveSaleBtn').disabled=true;$('saleStatus').textContent='Saving sale...';const {data,error}=await sb.rpc('ekamra_staff_record_sale',{p_order_reference:order,p_customer_phone:phone||null,p_order_amount:amount,p_food_cost:food,p_packaging_cost:pack,p_delivery_cost:delivery,p_other_cost:other});$('saveSaleBtn').disabled=false;if(error){$('saleStatus').textContent=error.message;return}$('saleStatus').textContent='Sale saved successfully. Profit: '+inr(data&&data[0]?data[0].profit:amount-food-pack-delivery-other);$('saleOrder').value='';$('salePhone').value='';$('saleAmount').value='';['foodCost','packCost','deliveryCost','otherCost'].forEach(id=>$(id).value='0');updateProfitPreview();loadSales()};
 
 restore();
 </script></body></html>
