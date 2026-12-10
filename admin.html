@@ -1,6 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#71070d"><title>EKAMRA FOOD BOX Staff Admin</title>
 <style>
 :root{--r:#c91f19;--g:#f8cf48;--c:#fff7df;--m:#71070d;--i:#3b130d}*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:20px 14px;font-family:system-ui,Arial;background:linear-gradient(145deg,#65050a,#a91517 60%,#ed9d25);color:var(--i)}main{max-width:620px;margin:auto}.head{text-align:center;background:var(--m);border:3px solid var(--g);border-radius:20px;padding:20px;color:var(--g)}.head .admin-logo{display:block;width:118px;height:118px;object-fit:contain;margin:0 auto 10px;border-radius:50%;background:#71070d}.head h1{margin:0;font-size:25px}.head p{margin:6px 0 0;color:#fff1c8;font-weight:800;letter-spacing:2px}.card{margin-top:18px;background:var(--c);border:3px solid var(--g);border-radius:20px;padding:20px;box-shadow:0 8px 0 #4c0508}h2{margin:0 0 14px;color:var(--m)}label{display:block;font-size:14px;font-weight:800;margin:13px 0 6px}input{width:100%;padding:14px;border:2px solid #d7a735;border-radius:11px;font-size:16px;background:white}button{border:0;border-radius:30px;background:var(--r);color:white;padding:14px 18px;font-size:16px;font-weight:900;cursor:pointer;width:100%;margin-top:14px}button:disabled{opacity:.55}.secondary{background:#6b120f}.green{background:#16834a}.status{min-height:22px;font-size:14px;font-weight:750;color:#8c160f;margin:12px 0 0}.muted,.small{font-size:12px;color:#765c43;line-height:1.5}.hidden{display:none!important}.box{background:white;border:2px dashed #b92719;border-radius:14px;padding:16px;text-align:center;margin-top:16px}.code{font:900 26px ui-monospace,monospace;letter-spacing:2px;color:#8b100e;overflow-wrap:anywhere}.actions,.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions button,.tabs button{font-size:14px;padding:12px}.tabs{margin:18px 0}.tabs button{margin:0;background:#8b4a20}.tabs button.active{background:var(--r)}.data{display:grid;grid-template-columns:130px 1fr;gap:8px;text-align:left;font-size:14px;margin-top:12px}.data b{color:#70421c}.pill{display:inline-block;border-radius:20px;padding:5px 12px;font-weight:900;font-size:12px;background:#e7f6e9;color:#176b35}.pill.used{background:#ffe3df;color:#a01810}.foot{text-align:center;color:#fff1c8;font-size:12px;margin:18px 0}
+
 .stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}
 .stat{background:#fff7df;border:1px solid #e1c46e;border-radius:11px;padding:11px}
 .stat span{display:block;font-size:12px;color:#765c43;font-weight:700}
@@ -8,6 +9,8 @@
 .daily-table{width:100%;border-collapse:collapse;font-size:13px;background:white;border-radius:9px;overflow:hidden}
 .daily-table th,.daily-table td{padding:9px 7px;border-bottom:1px solid #eadcae;text-align:left;white-space:nowrap}
 .daily-table th{background:#71070d;color:#fff7df}
+
+
 .money-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}
 .money-card{background:#fff7df;border:1px solid #e1c46e;border-radius:11px;padding:11px}
 .money-card span{display:block;font-size:12px;color:#765c43;font-weight:700}
@@ -17,10 +20,12 @@
 .sales-form .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 .profit-preview{background:#e7f6e9;border-radius:10px;padding:12px;margin-top:12px;font-weight:900;color:#176b35}
 @media(max-width:390px){.sales-form .field-grid{grid-template-columns:1fr}}
+
 </style></head><body><main>
 <header class="head"><img class="admin-logo" id="adminLogo" src="ekamra-logo.png" alt="EKAMRA FOOD BOX logo"><h1>EKAMRA FOOD BOX</h1><p>STAFF ADMIN DASHBOARD</p></header>
 <section class="card" id="loginCard"><h2>Staff Login</h2><label>Staff email</label><input id="email" type="email" value="jmassocietes@gmail.com" autocomplete="username"><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Your Supabase account password"><button id="loginBtn">LOGIN SECURELY</button><p class="status" id="loginStatus"></p><p class="muted">Only the authorised staff email can generate and redeem codes. Password is sent directly to Supabase Auth.</p></section>
 <section class="card hidden" id="dashboard"><div class="actions"><div><b>STAFF ACCOUNT</b><div class="small" id="staffEmail"></div></div><button class="secondary" id="logoutBtn" style="margin:0">LOG OUT</button></div>
+
 <section class="box" id="statsPanel" style="border-style:solid;text-align:left">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
     <h2 style="margin:0">Business Overview</h2>
@@ -39,6 +44,7 @@
   <div style="overflow-x:auto"><table class="daily-table"><thead><tr><th>Date</th><th>Orders</th><th>Coupons</th><th>Redeemed</th></tr></thead><tbody id="dailyRows"><tr><td colspan="4">Loading...</td></tr></tbody></table></div>
   <p class="status" id="statsStatus" aria-live="polite"></p>
 </section>
+
 <section class="box" id="salesPanel" style="border-style:solid;text-align:left;margin-top:18px">
  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0">Sales & Profit Overview</h2><button id="refreshSales" class="secondary" style="width:auto;margin:0;padding:9px 14px">REFRESH</button></div>
  <p class="small">Amounts in Indian Rupees (₹). Enter each confirmed order once.</p>
@@ -85,6 +91,44 @@
   <div style="overflow-x:auto"><table class="daily-table"><thead><tr><th>Date</th><th>Order ID</th><th>Sales</th><th>Expenses</th><th>Profit</th></tr></thead><tbody id="historyRows"><tr><td colspan="5">Choose dates and view report.</td></tr></tbody></table></div>
  </div>
 </section>
+
+<section class="box" id="deliveryPanel" style="border-style:solid;text-align:left;margin-top:18px">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+  <h2 style="margin:0">Delivery Dispatch</h2>
+  <button id="refreshDelivery" class="secondary" style="width:auto;margin:0;padding:9px 14px">REFRESH</button>
+ </div>
+ <p class="small">Create a delivery after confirming the customer order. The closest approved, online rider with a fresh GPS location and no active delivery will be assigned automatically.</p><p><a href="rider.html" target="_blank" rel="noopener" style="font-weight:900;color:#8b100e">OPEN RIDER PORTAL</a></p><p><a href="rider.html" target="_blank" rel="noopener" style="font-weight:900;color:#8b100e">OPEN RIDER PORTAL</a></p>
+ <div class="sales-form">
+  <label for="dOrder">Order ID</label><input id="dOrder" maxlength="60" placeholder="Same confirmed order ID">
+  <label for="dPhone">Customer mobile</label><input id="dPhone" type="tel" maxlength="15" placeholder="WhatsApp number">
+  <label for="dAddress">Delivery address / landmark</label><input id="dAddress" maxlength="250" placeholder="House, street, landmark, area">
+  <div class="field-grid">
+   <div><label for="dLat">Delivery latitude</label><input id="dLat" type="number" step="any" placeholder="e.g. 20.24"></div>
+   <div><label for="dLng">Delivery longitude</label><input id="dLng" type="number" step="any" placeholder="e.g. 85.84"></div>
+   <div><label for="dFee">Customer delivery fee (₹)</label><input id="dFee" type="number" min="0" step="0.01" value="0"></div>
+   <div><label for="dPayout">Rider payment per delivery (₹)</label><input id="dPayout" type="number" min="1" step="0.01" placeholder="Enter agreed payout"></div>
+  </div>
+  <button id="createDeliveryBtn">FIND NEAREST RIDER & ASSIGN</button>
+  <p class="status" id="deliveryStatus" aria-live="polite"></p>
+  <div class="box hidden" id="deliveryResult">
+   <span class="pill" id="deliveryResultStatus">ASSIGNED</span>
+   <div class="data">
+    <b>Order</b><span id="drOrder"></span>
+    <b>Rider</b><span id="drRider"></span>
+    <b>Rider phone</b><span id="drPhone"></span>
+    <b>Distance</b><span id="drDistance"></span>
+    <b>Rider payout</b><span id="drPayout"></span>
+    <b>Customer delivery PIN</b><span id="drOtp" class="code"></span>
+   </div>
+   <p class="muted">Share the 4-digit delivery PIN with the customer only. Rider must ask the customer for this PIN at handover.</p>
+  </div>
+ </div>
+ <h3 style="color:#71070d;margin:18px 0 8px">Rider Applications & Availability</h3>
+ <div style="overflow-x:auto"><table class="daily-table"><thead><tr><th>Rider</th><th>Phone</th><th>Status</th><th>Action</th></tr></thead><tbody id="riderRows"><tr><td colspan="4">Loading...</td></tr></tbody></table></div>
+ <h3 style="color:#71070d;margin:18px 0 8px">Recent Deliveries</h3>
+ <div style="overflow-x:auto"><table class="daily-table"><thead><tr><th>Order</th><th>Rider</th><th>Status</th><th>Payout</th><th>Action</th></tr></thead><tbody id="deliveryRows"><tr><td colspan="4">Loading...</td></tr></tbody></table></div>
+</section>
+
 <div class="tabs"><button id="tabGenerate" class="active">GENERATE CODE</button><button id="tabVerify">VERIFY COUPON</button></div>
 <div id="generatePanel"><h2>Generate New Spin Code</h2><label>Customer WhatsApp mobile number</label><input id="phone" type="tel" inputmode="tel" maxlength="15" placeholder="10-digit Indian mobile number"><label>Confirmed Order ID</label><input id="order" type="text" maxlength="60" placeholder="Example: EFB-ORDER-002"><button id="generateBtn">GENERATE CODE</button><p class="status" id="genStatus"></p><div class="box hidden" id="codeBox"><div class="small">NEW ONE-TIME SPIN CODE</div><div class="code" id="generatedCode"></div><div class="small" id="codeDetails"></div><div class="actions"><button id="copyBtn">COPY CODE</button><button id="waBtn">OPEN WHATSAPP</button></div></div></div>
 <div id="verifyPanel" class="hidden"><h2>Coupon Verify & Redeem</h2><label>Customer coupon code</label><input id="couponInput" type="text" maxlength="40" placeholder="Example: EFB-513D430878"><button id="verifyBtn">VERIFY COUPON</button><p class="status" id="verifyStatus"></p><div class="box hidden" id="couponBox"><span id="couponBadge" class="pill">VALID • NOT REDEEMED</span><div class="data"><b>Coupon</b><span id="vCoupon"></span><b>Offer</b><span id="vPrize"></span><b>Customer mobile</b><span id="vPhone"></span><b>Won on</b><span id="vCreated"></span><b>Redeemed on</b><span id="vRedeemed"></span></div><button class="green" id="redeemBtn">MARK AS REDEEMED</button><p class="muted">Click only after the offer has actually been given. Redemption cannot be undone.</p></div></div>
@@ -95,8 +139,8 @@
 let savedDailyRows=[], savedOrderRows=[], historyLoadedFor="";
 const SUPABASE_URL="https://dvjvzlozfdyiqdnkirkj.supabase.co";const SUPABASE_PUBLISHABLE_KEY="sb_publishable_SlM0kb4utNLCwQYfuhiN8A_Xj6ZrFe9";const STAFF_EMAIL="jmassocietes@gmail.com";const configured=SUPABASE_URL.startsWith("https://")&&!SUPABASE_URL.includes("PASTE_")&&!SUPABASE_PUBLISHABLE_KEY.includes("PASTE_");const sb=configured?window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY):null;const $=id=>document.getElementById(id);let latestCode="",latestPhone="",currentCoupon=null;
 function showDashboard(u){$("loginCard").classList.add("hidden");$("dashboard").classList.remove("hidden");$("staffEmail").textContent=u.email||""}function tab(g){$("generatePanel").classList.toggle("hidden",!g);$("verifyPanel").classList.toggle("hidden",g);$("tabGenerate").classList.toggle("active",g);$("tabVerify").classList.toggle("active",!g)}
-async function restore(){if(!sb){$("loginStatus").textContent="Setup required: add Supabase URL and publishable key in admin.html.";return}const {data}=await sb.auth.getSession();if(data.session){if((data.session.user.email||"").toLowerCase()!==STAFF_EMAIL){await sb.auth.signOut();return}showDashboard(data.session.user);loadStats();loadSales()}}
-$("loginBtn").onclick=async()=>{if(!sb)return $("loginStatus").textContent="Add Supabase URL and publishable key first.";let email=$("email").value.trim().toLowerCase(),password=$("password").value;if(email!==STAFF_EMAIL)return $("loginStatus").textContent="Staff access denied.";if(!password)return $("loginStatus").textContent="Enter password."; $("loginBtn").disabled=true;let {data,error}=await sb.auth.signInWithPassword({email,password});$("loginBtn").disabled=false;if(error)return $("loginStatus").textContent=error.message;if((data.user.email||"").toLowerCase()!==STAFF_EMAIL){await sb.auth.signOut();return $("loginStatus").textContent="Staff access denied."}showDashboard(data.user);loadStats();loadSales()};
+async function restore(){if(!sb){$("loginStatus").textContent="Setup required: add Supabase URL and publishable key in admin.html.";return}const {data}=await sb.auth.getSession();if(data.session){if((data.session.user.email||"").toLowerCase()!==STAFF_EMAIL){await sb.auth.signOut();return}showDashboard(data.session.user);loadStats();loadSales();loadDeliveryAdmin()}}
+$("loginBtn").onclick=async()=>{if(!sb)return $("loginStatus").textContent="Add Supabase URL and publishable key first.";let email=$("email").value.trim().toLowerCase(),password=$("password").value;if(email!==STAFF_EMAIL)return $("loginStatus").textContent="Staff access denied.";if(!password)return $("loginStatus").textContent="Enter password."; $("loginBtn").disabled=true;let {data,error}=await sb.auth.signInWithPassword({email,password});$("loginBtn").disabled=false;if(error)return $("loginStatus").textContent=error.message;if((data.user.email||"").toLowerCase()!==STAFF_EMAIL){await sb.auth.signOut();return $("loginStatus").textContent="Staff access denied."}showDashboard(data.user);loadStats();loadSales();loadDeliveryAdmin()};
 $("logoutBtn").onclick=async()=>{await sb.auth.signOut();$("dashboard").classList.add("hidden");$("loginCard").classList.remove("hidden");$("password").value=""};$("tabGenerate").onclick=()=>tab(true);$("tabVerify").onclick=()=>tab(false);
 $("generateBtn").onclick=async()=>{let p=$("phone").value.replace(/\D/g,"");if(p.length===10)p="91"+p;if(!/^91[6-9]\d{9}$/.test(p))return $("genStatus").textContent="Enter valid 10-digit Indian mobile number.";let o=$("order").value.trim();if(o.length<3)return $("genStatus").textContent="Enter confirmed order ID."; $("generateBtn").disabled=true;$("genStatus").textContent="Generating…";$("codeBox").classList.add("hidden");let {data,error}=await sb.rpc("generate_ekamra_staff_code",{p_phone:p,p_order_reference:o});$("generateBtn").disabled=false;if(error)return $("genStatus").textContent=error.message;if(!data?.length)return $("genStatus").textContent="No code returned.";latestCode=data[0].spin_code;latestPhone=p;$("generatedCode").textContent=latestCode;$("codeDetails").textContent="Order: "+data[0].order_reference+" • Mobile: "+p;$("codeBox").classList.remove("hidden");$("genStatus").textContent="Spin Code generated and saved.";loadStats()};
 $("copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText(latestCode);$("copyBtn").textContent="COPIED!"}catch(e){$("copyBtn").textContent="Copy manually"}};
@@ -123,19 +167,26 @@ async function loadStats(){
   $("todayRedeemed").textContent=s.today_redeemed??0;
   const rows=daily.data||[];
   $("dailyRows").innerHTML=rows.length?rows.map(r=>"<tr><td>"+new Date(r.day+"T00:00:00+05:30").toLocaleDateString("en-IN")+"</td><td>"+r.orders+"</td><td>"+r.coupons+"</td><td>"+r.redeemed+"</td></tr>").join(""):'<tr><td colspan="4">No activity in this period.</td></tr>';
-  $("statsStatus").textContent="Updated successfully.";}$("refreshStats").onclick=loadStats;
+  $("statsStatus").textContent="Updated successfully.";
+}
+$("refreshStats").onclick=loadStats;
+
+
 const inr=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(Number(n||0));
 function updateProfitPreview(){const a=Number($('saleAmount').value||0),c=['foodCost','packCost','deliveryCost','otherCost'].reduce((s,id)=>s+Number($(id).value||0),0);$('profitPreview').textContent=inr(a-c)}
 ['saleAmount','foodCost','packCost','deliveryCost','otherCost'].forEach(id=>$(id).addEventListener('input',updateProfitPreview));
 async function loadSales(){if(!sb){$('salesStatus').textContent='Supabase settings are missing.';return}$('refreshSales').disabled=true;$('salesStatus').textContent='Updating sales report...';const [sum,days]=await Promise.all([sb.rpc('ekamra_staff_sales_summary'),sb.rpc('ekamra_staff_sales_daily_summary',{p_days:7})]);$('refreshSales').disabled=false;if(sum.error){$('salesStatus').textContent='Sales summary error: '+sum.error.message;return}if(days.error){$('salesStatus').textContent='Daily sales error: '+days.error.message;return}const s=sum.data&&sum.data[0];if(!s){$('salesStatus').textContent='No sales summary returned.';return}$('totalSales').textContent=inr(s.total_sales);$('todaySales').textContent=inr(s.today_sales);$('totalExpenses').textContent=inr(s.total_expenses);$('todayExpenses').textContent=inr(s.today_expenses);$('totalProfit').textContent=inr(s.total_profit);$('todayProfit').textContent=inr(s.today_profit);const rows=days.data||[];$('salesDailyRows').innerHTML=rows.length?rows.map(r=>'<tr><td>'+new Date(r.day+'T00:00:00+05:30').toLocaleDateString('en-IN')+'</td><td>'+r.orders+'</td><td>'+inr(r.sales)+'</td><td>'+inr(r.expenses)+'</td><td>'+inr(r.profit)+'</td></tr>').join(''):'<tr><td colspan="5">No recorded sales in this period.</td></tr>';$('salesStatus').textContent='Sales report updated successfully.'}
 $('refreshSales').onclick=loadSales;
 $('saveSaleBtn').onclick=async()=>{const order=$('saleOrder').value.trim(),phone=$('salePhone').value.replace(/\D/g,'');const amount=Number($('saleAmount').value);const food=Number($('foodCost').value||0),pack=Number($('packCost').value||0),delivery=Number($('deliveryCost').value||0),other=Number($('otherCost').value||0);if(order.length<3)return $('saleStatus').textContent='Enter the confirmed Order ID.';if(!Number.isFinite(amount)||amount<=0)return $('saleStatus').textContent='Enter an order amount greater than zero.';if([food,pack,delivery,other].some(v=>!Number.isFinite(v)||v<0))return $('saleStatus').textContent='Costs must be zero or greater.';if(phone&&phone.length!==10&&phone.length!==12)return $('saleStatus').textContent='Enter a valid mobile number or leave it blank.';if(!confirm('Save this sale? Check order amount and all expenses first.'))return;$('saveSaleBtn').disabled=true;$('saleStatus').textContent='Saving sale...';const {data,error}=await sb.rpc('ekamra_staff_record_sale',{p_order_reference:order,p_customer_phone:phone||null,p_order_amount:amount,p_food_cost:food,p_packaging_cost:pack,p_delivery_cost:delivery,p_other_cost:other});$('saveSaleBtn').disabled=false;if(error){$('saleStatus').textContent=error.message;return}$('saleStatus').textContent='Sale saved successfully. Profit: '+inr(data&&data[0]?data[0].profit:amount-food-pack-delivery-other);$('saleOrder').value='';$('salePhone').value='';$('saleAmount').value='';['foodCost','packCost','deliveryCost','otherCost'].forEach(id=>$(id).value='0');updateProfitPreview();loadSales()};
+
+
 function setHistoryDefaultDates(){
  const today=new Date();
  const to=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
  const fromDate=new Date(today);fromDate.setDate(fromDate.getDate()-29);
  const from=new Date(fromDate.getTime()-fromDate.getTimezoneOffset()*60000).toISOString().slice(0,10);
- $('historyFrom').value=from;$('historyTo').value=to;}
+ $('historyFrom').value=from;$('historyTo').value=to;
+}
 async function loadSalesHistory(){
  const from=$('historyFrom').value,to=$('historyTo').value;
  if(!from||!to)return $('historyStatus').textContent='Choose both dates.';
@@ -143,16 +194,20 @@ async function loadSalesHistory(){
  $('viewHistoryBtn').disabled=true;$('historyStatus').textContent='Loading saved records...';
  const [daily,history]=await Promise.all([
   sb.rpc('ekamra_staff_sales_range_summary',{p_from:from,p_to:to}),
-  sb.rpc('ekamra_staff_sales_history',{p_from:from,p_to:to})]);
+  sb.rpc('ekamra_staff_sales_history',{p_from:from,p_to:to})
+ ]);
  $('viewHistoryBtn').disabled=false;
  if(daily.error){$('historyStatus').textContent='Daily report error: '+daily.error.message;return}
  if(history.error){$('historyStatus').textContent='Saved order history error: '+history.error.message;return}
  const d=daily.data||[],h=history.data||[];savedDailyRows=d;savedOrderRows=h;historyLoadedFor=from+'|'+to;$('downloadHistoryPdfBtn').disabled=false;
  $('rangeDailyRows').innerHTML=d.length?d.map(r=>'<tr><td>'+new Date(r.day+'T00:00:00+05:30').toLocaleDateString('en-IN')+'</td><td>'+r.orders+'</td><td>'+inr(r.sales)+'</td><td>'+inr(r.expenses)+'</td><td>'+inr(r.profit)+'</td></tr>').join(''):'<tr><td colspan="5">No sales for selected dates.</td></tr>';
  $('historyRows').innerHTML=h.length?h.map(r=>'<tr><td>'+new Date(r.created_at).toLocaleDateString('en-IN')+'</td><td>'+r.order_reference+'</td><td>'+inr(r.order_amount)+'</td><td>'+inr(r.total_expenses)+'</td><td>'+inr(r.profit)+'</td></tr>').join(''):'<tr><td colspan="5">No saved orders for selected dates.</td></tr>';
- $('historyStatus').textContent='Loaded '+h.length+' saved order record(s).';}
+ $('historyStatus').textContent='Loaded '+h.length+' saved order record(s).';
+}
 $('viewHistoryBtn').onclick=loadSalesHistory;
 setHistoryDefaultDates();
+
+
 function downloadSalesHistoryPdf(){
  const from=$('historyFrom').value,to=$('historyTo').value;
  if(!from||!to||from>to){$('historyStatus').textContent='Please select a valid date range.';return}
@@ -168,7 +223,9 @@ function downloadSalesHistoryPdf(){
      const c=document.createElement('canvas');c.width=logo.naturalWidth;c.height=logo.naturalHeight;
      c.getContext('2d').drawImage(logo,0,0);
      doc.addImage(c.toDataURL('image/png'),'PNG',14,9,24,24);
-     y=18;}}catch(e){}
+     y=18;
+   }
+ }catch(e){}
  doc.setFont('helvetica','bold');doc.setFontSize(18);doc.setTextColor(113,7,13);
  doc.text('EKAMRA FOOD BOX',44,y);
  doc.setFontSize(11);doc.setTextColor(70,45,25);
@@ -191,10 +248,12 @@ function downloadSalesHistoryPdf(){
    head:[['Date','Orders','Sales','Expenses','Profit']],
    body:savedDailyRows.map(r=>[
      new Date(r.day+'T00:00:00+05:30').toLocaleDateString('en-IN'),
-     String(r.orders??0),money(r.sales),money(r.expenses),money(r.profit)]),
+     String(r.orders??0),money(r.sales),money(r.expenses),money(r.profit)
+   ]),
    theme:'grid',
    headStyles:{fillColor:[113,7,13],textColor:[255,247,223]},
-   styles:{fontSize:9,cellPadding:2.5}});
+   styles:{fontSize:9,cellPadding:2.5}
+ });
  const nextY=(doc.lastAutoTable?.finalY||46)+10;
  doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(113,7,13);
  doc.text('Saved Order Details',14,nextY);
@@ -204,14 +263,81 @@ function downloadSalesHistoryPdf(){
    body:savedOrderRows.map(r=>[
      new Date(r.created_at).toLocaleDateString('en-IN'),
      String(r.order_reference||''),
-     money(r.order_amount),money(r.total_expenses),money(r.profit)]),
+     money(r.order_amount),money(r.total_expenses),money(r.profit)
+   ]),
    theme:'grid',
    headStyles:{fillColor:[113,7,13],textColor:[255,247,223]},
-   styles:{fontSize:8,cellPadding:2}});
+   styles:{fontSize:8,cellPadding:2}
+ });
  const safeFrom=from.replaceAll('-',''),safeTo=to.replaceAll('-','');
  doc.save('EKAMRA_Sales_Report_'+safeFrom+'_to_'+safeTo+'.pdf');
- $('historyStatus').textContent='PDF report downloaded successfully.';}
+ $('historyStatus').textContent='PDF report downloaded successfully.';
+}
 $('downloadHistoryPdfBtn').onclick=downloadSalesHistoryPdf;
+
+
+function safeText(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function loadDeliveryAdmin(){
+ if(!sb)return;
+ $('refreshDelivery').disabled=true;
+ const [riders,orders]=await Promise.all([
+  sb.rpc('ekamra_staff_list_riders'),
+  sb.rpc('ekamra_staff_list_deliveries',{p_limit:20})
+ ]);
+ $('refreshDelivery').disabled=false;
+ if(riders.error){$('deliveryStatus').textContent='Rider list error: '+riders.error.message;return}
+ if(orders.error){$('deliveryStatus').textContent='Delivery list error: '+orders.error.message;return}
+ const rr=riders.data||[];
+ $('riderRows').innerHTML=rr.length?rr.map(r=>{
+  const status=!r.is_approved?'PENDING APPROVAL':(r.is_online?'ONLINE':'OFFLINE');
+  const action=!r.is_approved?'<button data-approve="'+safeText(r.user_id)+'" class="green" style="margin:0;padding:7px">APPROVE</button>':'<span class="small">'+(r.last_seen?new Date(r.last_seen).toLocaleString('en-IN'):'No GPS yet')+'</span>';
+  return '<tr><td>'+safeText(r.full_name)+'</td><td>'+safeText(r.phone)+'</td><td>'+status+'</td><td>'+action+'</td></tr>';
+ }).join(''):'<tr><td colspan="4">No rider applications yet.</td></tr>';
+ document.querySelectorAll('[data-approve]').forEach(b=>b.onclick=async()=>{
+  b.disabled=true;const {error}=await sb.rpc('ekamra_staff_review_rider',{p_rider_id:b.dataset.approve,p_approved:true});
+  $('deliveryStatus').textContent=error?'Approval failed: '+error.message:'Rider approved successfully.';
+  loadDeliveryAdmin();
+ });
+ const oo=orders.data||[];
+ $('deliveryRows').innerHTML=oo.length?oo.map(o=>{const action=o.status==='waiting_rider'?'<button data-retry="'+safeText(o.id)+'" style="margin:0;padding:7px">RETRY</button>':'-';return '<tr><td>'+safeText(o.order_reference)+'</td><td>'+safeText(o.rider_name||'Unassigned')+'</td><td>'+safeText(o.status)+'</td><td>'+inr(o.rider_payout)+'</td><td>'+action+'</td></tr>';}).join(''):'<tr><td colspan="5">No delivery orders yet.</td></tr>';
+ document.querySelectorAll('[data-retry]').forEach(b=>b.onclick=async()=>{
+  b.disabled=true;$('deliveryStatus').textContent='Looking for the nearest available rider...';
+  const {data,error}=await sb.rpc('ekamra_staff_dispatch_waiting_delivery',{p_delivery_id:b.dataset.retry});
+  if(error){$('deliveryStatus').textContent='Retry failed: '+error.message;b.disabled=false;return}
+  const d=data&&data[0];$('deliveryStatus').textContent=d&&d.status==='assigned'?'Nearest rider assigned: '+d.rider_name+' ('+Number(d.distance_km).toFixed(2)+' km).':'No eligible rider online yet.';
+  loadDeliveryAdmin();
+ });
+}
+$('refreshDelivery').onclick=loadDeliveryAdmin;
+$('createDeliveryBtn').onclick=async()=>{
+ const order=$('dOrder').value.trim(),phone=$('dPhone').value.replace(/\D/g,''),address=$('dAddress').value.trim();
+ const lat=Number($('dLat').value),lng=Number($('dLng').value),fee=Number($('dFee').value||0),payout=Number($('dPayout').value);
+ if(order.length<3)return $('deliveryStatus').textContent='Enter the confirmed order ID.';
+ if(address.length<5)return $('deliveryStatus').textContent='Enter the full delivery address or landmark.';
+ if(!Number.isFinite(lat)||lat<-90||lat>90||!Number.isFinite(lng)||lng<-180||lng>180)return $('deliveryStatus').textContent='Enter valid delivery latitude and longitude.';
+ if(!Number.isFinite(fee)||fee<0||!Number.isFinite(payout)||payout<=0)return $('deliveryStatus').textContent='Enter a valid rider payout greater than ₹0.';
+ if(phone&&phone.length!==10&&phone.length!==12)return $('deliveryStatus').textContent='Enter a valid mobile number or leave it blank.';
+ if(!confirm('Create delivery and assign the nearest available rider?'))return;
+ $('createDeliveryBtn').disabled=true;$('deliveryStatus').textContent='Finding nearest online rider...';
+ const {data,error}=await sb.rpc('ekamra_staff_create_delivery_order',{
+  p_order_reference:order,p_customer_phone:phone||null,p_delivery_address:address,
+  p_delivery_lat:lat,p_delivery_lng:lng,p_customer_delivery_fee:fee,p_rider_payout:payout
+ });
+ $('createDeliveryBtn').disabled=false;
+ if(error){$('deliveryStatus').textContent='Could not create delivery: '+error.message;return}
+ const d=data&&data[0];if(!d){$('deliveryStatus').textContent='No result returned.';return}
+ $('deliveryResult').classList.remove('hidden');
+ $('deliveryResultStatus').textContent=d.status==='assigned'?'RIDER ASSIGNED':'WAITING FOR AVAILABLE RIDER';
+ $('deliveryResultStatus').className=d.status==='assigned'?'pill':'pill used';
+ $('drOrder').textContent=order;
+ $('drRider').textContent=d.rider_name||'No rider online yet';
+ $('drPhone').textContent=d.rider_phone||'Try dispatch again after a rider goes online';
+ $('drDistance').textContent=d.distance_km==null?'Not assigned':Number(d.distance_km).toFixed(2)+' km';
+ $('drPayout').textContent=inr(payout);
+ $('drOtp').textContent=d.delivery_pin||'Generated after assignment';
+ $('deliveryStatus').textContent=d.status==='assigned'?'Nearest available rider assigned. Share delivery PIN with customer.':'Delivery saved. No eligible rider is online; use REFRESH after a rider comes online and contact staff to retry assignment.';
+ loadDeliveryAdmin();
+};
 
 restore();
 </script></body></html>
