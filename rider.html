@@ -64,7 +64,11 @@ async function loadProfile(){
  const {data,error}=await sb.rpc('ekamra_rider_get_profile');
  if(error){$('portalStatus').textContent=error.message;return}
  if(!data||!data.length){$('portalStatus').textContent='Rider profile not found. Please register again or contact staff.';return}
- const p=data[0];isApproved=p.is_approved;isOnline=p.is_online;
+ const p=data[0];
+// Clear old profile error after successful profile lookup
+$('portalStatus').textContent = '';
+isApproved=p.is_approved;
+isOnline=p.is_online;
  $('riderName').textContent=p.full_name;$('riderPhone').textContent=p.phone+' • '+p.vehicle_number;
  $('pendingBox').classList.toggle('hidden',isApproved);$('approvedBox').classList.toggle('hidden',!isApproved);
  $('onlineLabel').textContent=isOnline?'ONLINE':'OFFLINE';
