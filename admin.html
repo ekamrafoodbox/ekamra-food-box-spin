@@ -1,6 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#71070d"><title>EKAMRA FOOD BOX Staff Admin</title>
 <style>
 :root{--r:#c91f19;--g:#f8cf48;--c:#fff7df;--m:#71070d;--i:#3b130d}*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:20px 14px;font-family:system-ui,Arial;background:linear-gradient(145deg,#65050a,#a91517 60%,#ed9d25);color:var(--i)}main{max-width:620px;margin:auto}.head{text-align:center;background:var(--m);border:3px solid var(--g);border-radius:20px;padding:20px;color:var(--g)}.head h1{margin:0;font-size:25px}.head p{margin:6px 0 0;color:#fff1c8;font-weight:800;letter-spacing:2px}.card{margin-top:18px;background:var(--c);border:3px solid var(--g);border-radius:20px;padding:20px;box-shadow:0 8px 0 #4c0508}h2{margin:0 0 14px;color:var(--m)}label{display:block;font-size:14px;font-weight:800;margin:13px 0 6px}input{width:100%;padding:14px;border:2px solid #d7a735;border-radius:11px;font-size:16px;background:white}button{border:0;border-radius:30px;background:var(--r);color:white;padding:14px 18px;font-size:16px;font-weight:900;cursor:pointer;width:100%;margin-top:14px}button:disabled{opacity:.55}.secondary{background:#6b120f}.green{background:#16834a}.status{min-height:22px;font-size:14px;font-weight:750;color:#8c160f;margin:12px 0 0}.muted,.small{font-size:12px;color:#765c43;line-height:1.5}.hidden{display:none!important}.box{background:white;border:2px dashed #b92719;border-radius:14px;padding:16px;text-align:center;margin-top:16px}.code{font:900 26px ui-monospace,monospace;letter-spacing:2px;color:#8b100e;overflow-wrap:anywhere}.actions,.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions button,.tabs button{font-size:14px;padding:12px}.tabs{margin:18px 0}.tabs button{margin:0;background:#8b4a20}.tabs button.active{background:var(--r)}.data{display:grid;grid-template-columns:130px 1fr;gap:8px;text-align:left;font-size:14px;margin-top:12px}.data b{color:#70421c}.pill{display:inline-block;border-radius:20px;padding:5px 12px;font-weight:900;font-size:12px;background:#e7f6e9;color:#176b35}.pill.used{background:#ffe3df;color:#a01810}.foot{text-align:center;color:#fff1c8;font-size:12px;margin:18px 0}
+
 .stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}
 .stat{background:#fff7df;border:1px solid #e1c46e;border-radius:11px;padding:11px}
 .stat span{display:block;font-size:12px;color:#765c43;font-weight:700}
@@ -69,6 +70,20 @@
  <h3 style="color:#71070d;margin:18px 0 8px">Last 7 Days Sales & Profit</h3>
  <div style="overflow-x:auto"><table class="daily-table"><thead><tr><th>Date</th><th>Orders</th><th>Sales</th><th>Expenses</th><th>Profit</th></tr></thead><tbody id="salesDailyRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div>
  <p class="status" id="salesStatus" aria-live="polite"></p>
+ <h3 style="color:#71070d;margin:18px 0 8px">View Saved Sales Any Time</h3>
+ <p class="small">Choose any date range to view previously saved daily totals and individual orders.</p>
+ <div class="sales-form">
+  <div class="field-grid">
+   <div><label for="historyFrom">From date</label><input id="historyFrom" type="date"></div>
+   <div><label for="historyTo">To date</label><input id="historyTo" type="date"></div>
+  </div>
+  <button id="viewHistoryBtn">VIEW SELECTED DATES</button>
+  <p class="status" id="historyStatus" aria-live="polite"></p>
+  <h3 style="color:#71070d;margin:14px 0 8px">Daily Sales Summary</h3>
+  <div style="overflow-x:auto"><table class="daily-table"><thead><tr><th>Date</th><th>Orders</th><th>Sales</th><th>Expenses</th><th>Profit</th></tr></thead><tbody id="rangeDailyRows"><tr><td colspan="5">Choose dates and view report.</td></tr></tbody></table></div>
+  <h3 style="color:#71070d;margin:18px 0 8px">Saved Order Details</h3>
+  <div style="overflow-x:auto"><table class="daily-table"><thead><tr><th>Date</th><th>Order ID</th><th>Sales</th><th>Expenses</th><th>Profit</th></tr></thead><tbody id="historyRows"><tr><td colspan="5">Choose dates and view report.</td></tr></tbody></table></div>
+ </div>
 </section>
 <div class="tabs"><button id="tabGenerate" class="active">GENERATE CODE</button><button id="tabVerify">VERIFY COUPON</button></div>
 <div id="generatePanel"><h2>Generate New Spin Code</h2><label>Customer WhatsApp mobile number</label><input id="phone" type="tel" inputmode="tel" maxlength="15" placeholder="10-digit Indian mobile number"><label>Confirmed Order ID</label><input id="order" type="text" maxlength="60" placeholder="Example: EFB-ORDER-002"><button id="generateBtn">GENERATE CODE</button><p class="status" id="genStatus"></p><div class="box hidden" id="codeBox"><div class="small">NEW ONE-TIME SPIN CODE</div><div class="code" id="generatedCode"></div><div class="small" id="codeDetails"></div><div class="actions"><button id="copyBtn">COPY CODE</button><button id="waBtn">OPEN WHATSAPP</button></div></div></div>
@@ -86,11 +101,12 @@ $("waBtn").onclick=()=>{let msg="Your EKAMRA FOOD BOX order is confirmed! One-ti
 $("verifyBtn").onclick=async()=>{let code=$("couponInput").value.trim().toUpperCase();if(!code)return $("verifyStatus").textContent="Enter coupon code."; $("verifyBtn").disabled=true;$("verifyStatus").textContent="Checking…";$("couponBox").classList.add("hidden");let {data,error}=await sb.rpc("verify_ekamra_coupon",{p_coupon_code:code});$("verifyBtn").disabled=false;if(error)return $("verifyStatus").textContent=error.message;if(!data?.length)return $("verifyStatus").textContent="Coupon not found. Check the code.";currentCoupon=data[0];$("vCoupon").textContent=currentCoupon.coupon_code;$("vPrize").textContent=currentCoupon.prize;$("vPhone").textContent=currentCoupon.customer_phone;$("vCreated").textContent=new Date(currentCoupon.created_at).toLocaleString("en-IN");$("vRedeemed").textContent=currentCoupon.redeemed_at?new Date(currentCoupon.redeemed_at).toLocaleString("en-IN"):"Not redeemed";let used=!!currentCoupon.redeemed_at;$("couponBadge").textContent=used?"ALREADY REDEEMED":"VALID • NOT REDEEMED";$("couponBadge").className=used?"pill used":"pill";$("redeemBtn").classList.toggle("hidden",used);$("verifyStatus").textContent=used?"Coupon already used.":"Coupon found. Check customer/order details before redeeming.";$("couponBox").classList.remove("hidden")};
 $("redeemBtn").onclick=async()=>{if(!currentCoupon||!confirm("Confirm offer has been given? This cannot be undone."))return;$("redeemBtn").disabled=true;let {data,error}=await sb.rpc("redeem_ekamra_coupon",{p_coupon_code:currentCoupon.coupon_code});$("redeemBtn").disabled=false;if(error)return $("verifyStatus").textContent=error.message;if(!data?.length)return $("verifyStatus").textContent="Not redeemed. It may already be used.";currentCoupon.redeemed_at=data[0].redeemed_at;$("vRedeemed").textContent=new Date(data[0].redeemed_at).toLocaleString("en-IN");$("couponBadge").textContent="ALREADY REDEEMED";$("couponBadge").className="pill used";$("redeemBtn").classList.add("hidden");$("verifyStatus").textContent="Coupon successfully marked as redeemed.";loadStats()};
 async function loadStats(){
-if(!sb){$("statsStatus").textContent="Supabase settings are missing.";return}
-$("refreshStats").disabled=true;$("statsStatus").textContent="Updating business summary...";
-const [summary,daily]=await Promise.all([
-sb.rpc("ekamra_staff_dashboard_summary"),
-sb.rpc("ekamra_staff_daily_summary",{p_days:7})]);
+  if(!sb){$("statsStatus").textContent="Supabase settings are missing.";return}
+  $("refreshStats").disabled=true;$("statsStatus").textContent="Updating business summary...";
+  const [summary,daily]=await Promise.all([
+    sb.rpc("ekamra_staff_dashboard_summary"),
+    sb.rpc("ekamra_staff_daily_summary",{p_days:7})
+  ]);
   $("refreshStats").disabled=false;
   if(summary.error){$("statsStatus").textContent="Summary error: "+summary.error.message;return}
   if(daily.error){$("statsStatus").textContent="Daily report error: "+daily.error.message;return}
@@ -111,6 +127,29 @@ function updateProfitPreview(){const a=Number($('saleAmount').value||0),c=['food
 async function loadSales(){if(!sb){$('salesStatus').textContent='Supabase settings are missing.';return}$('refreshSales').disabled=true;$('salesStatus').textContent='Updating sales report...';const [sum,days]=await Promise.all([sb.rpc('ekamra_staff_sales_summary'),sb.rpc('ekamra_staff_sales_daily_summary',{p_days:7})]);$('refreshSales').disabled=false;if(sum.error){$('salesStatus').textContent='Sales summary error: '+sum.error.message;return}if(days.error){$('salesStatus').textContent='Daily sales error: '+days.error.message;return}const s=sum.data&&sum.data[0];if(!s){$('salesStatus').textContent='No sales summary returned.';return}$('totalSales').textContent=inr(s.total_sales);$('todaySales').textContent=inr(s.today_sales);$('totalExpenses').textContent=inr(s.total_expenses);$('todayExpenses').textContent=inr(s.today_expenses);$('totalProfit').textContent=inr(s.total_profit);$('todayProfit').textContent=inr(s.today_profit);const rows=days.data||[];$('salesDailyRows').innerHTML=rows.length?rows.map(r=>'<tr><td>'+new Date(r.day+'T00:00:00+05:30').toLocaleDateString('en-IN')+'</td><td>'+r.orders+'</td><td>'+inr(r.sales)+'</td><td>'+inr(r.expenses)+'</td><td>'+inr(r.profit)+'</td></tr>').join(''):'<tr><td colspan="5">No recorded sales in this period.</td></tr>';$('salesStatus').textContent='Sales report updated successfully.'}
 $('refreshSales').onclick=loadSales;
 $('saveSaleBtn').onclick=async()=>{const order=$('saleOrder').value.trim(),phone=$('salePhone').value.replace(/\D/g,'');const amount=Number($('saleAmount').value);const food=Number($('foodCost').value||0),pack=Number($('packCost').value||0),delivery=Number($('deliveryCost').value||0),other=Number($('otherCost').value||0);if(order.length<3)return $('saleStatus').textContent='Enter the confirmed Order ID.';if(!Number.isFinite(amount)||amount<=0)return $('saleStatus').textContent='Enter an order amount greater than zero.';if([food,pack,delivery,other].some(v=>!Number.isFinite(v)||v<0))return $('saleStatus').textContent='Costs must be zero or greater.';if(phone&&phone.length!==10&&phone.length!==12)return $('saleStatus').textContent='Enter a valid mobile number or leave it blank.';if(!confirm('Save this sale? Check order amount and all expenses first.'))return;$('saveSaleBtn').disabled=true;$('saleStatus').textContent='Saving sale...';const {data,error}=await sb.rpc('ekamra_staff_record_sale',{p_order_reference:order,p_customer_phone:phone||null,p_order_amount:amount,p_food_cost:food,p_packaging_cost:pack,p_delivery_cost:delivery,p_other_cost:other});$('saveSaleBtn').disabled=false;if(error){$('saleStatus').textContent=error.message;return}$('saleStatus').textContent='Sale saved successfully. Profit: '+inr(data&&data[0]?data[0].profit:amount-food-pack-delivery-other);$('saleOrder').value='';$('salePhone').value='';$('saleAmount').value='';['foodCost','packCost','deliveryCost','otherCost'].forEach(id=>$(id).value='0');updateProfitPreview();loadSales()};
+function setHistoryDefaultDates(){
+ const today=new Date();
+ const to=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+ const fromDate=new Date(today);fromDate.setDate(fromDate.getDate()-29);
+ const from=new Date(fromDate.getTime()-fromDate.getTimezoneOffset()*60000).toISOString().slice(0,10);
+ $('historyFrom').value=from;$('historyTo').value=to;}
+async function loadSalesHistory(){
+ const from=$('historyFrom').value,to=$('historyTo').value;
+ if(!from||!to)return $('historyStatus').textContent='Choose both dates.';
+ if(from>to)return $('historyStatus').textContent='From date cannot be after To date.';
+ $('viewHistoryBtn').disabled=true;$('historyStatus').textContent='Loading saved records...';
+ const [daily,history]=await Promise.all([
+  sb.rpc('ekamra_staff_sales_range_summary',{p_from:from,p_to:to}),
+  sb.rpc('ekamra_staff_sales_history',{p_from:from,p_to:to})]);
+ $('viewHistoryBtn').disabled=false;
+ if(daily.error){$('historyStatus').textContent='Daily report error: '+daily.error.message;return}
+ if(history.error){$('historyStatus').textContent='Saved order history error: '+history.error.message;return}
+ const d=daily.data||[],h=history.data||[];
+ $('rangeDailyRows').innerHTML=d.length?d.map(r=>'<tr><td>'+new Date(r.day+'T00:00:00+05:30').toLocaleDateString('en-IN')+'</td><td>'+r.orders+'</td><td>'+inr(r.sales)+'</td><td>'+inr(r.expenses)+'</td><td>'+inr(r.profit)+'</td></tr>').join(''):'<tr><td colspan="5">No sales for selected dates.</td></tr>';
+ $('historyRows').innerHTML=h.length?h.map(r=>'<tr><td>'+new Date(r.created_at).toLocaleDateString('en-IN')+'</td><td>'+r.order_reference+'</td><td>'+inr(r.order_amount)+'</td><td>'+inr(r.total_expenses)+'</td><td>'+inr(r.profit)+'</td></tr>').join(''):'<tr><td colspan="5">No saved orders for selected dates.</td></tr>';
+ $('historyStatus').textContent='Loaded '+h.length+' saved order record(s).';}
+$('viewHistoryBtn').onclick=loadSalesHistory;
+setHistoryDefaultDates();
 
 restore();
 </script></body></html>
