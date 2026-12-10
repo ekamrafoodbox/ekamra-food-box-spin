@@ -1,7 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#71070d"><title>EKAMRA FOOD BOX Staff Admin</title>
 <style>
 :root{--r:#c91f19;--g:#f8cf48;--c:#fff7df;--m:#71070d;--i:#3b130d}*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:20px 14px;font-family:system-ui,Arial;background:linear-gradient(145deg,#65050a,#a91517 60%,#ed9d25);color:var(--i)}main{max-width:620px;margin:auto}.head{text-align:center;background:var(--m);border:3px solid var(--g);border-radius:20px;padding:20px;color:var(--g)}.head h1{margin:0;font-size:25px}.head p{margin:6px 0 0;color:#fff1c8;font-weight:800;letter-spacing:2px}.card{margin-top:18px;background:var(--c);border:3px solid var(--g);border-radius:20px;padding:20px;box-shadow:0 8px 0 #4c0508}h2{margin:0 0 14px;color:var(--m)}label{display:block;font-size:14px;font-weight:800;margin:13px 0 6px}input{width:100%;padding:14px;border:2px solid #d7a735;border-radius:11px;font-size:16px;background:white}button{border:0;border-radius:30px;background:var(--r);color:white;padding:14px 18px;font-size:16px;font-weight:900;cursor:pointer;width:100%;margin-top:14px}button:disabled{opacity:.55}.secondary{background:#6b120f}.green{background:#16834a}.status{min-height:22px;font-size:14px;font-weight:750;color:#8c160f;margin:12px 0 0}.muted,.small{font-size:12px;color:#765c43;line-height:1.5}.hidden{display:none!important}.box{background:white;border:2px dashed #b92719;border-radius:14px;padding:16px;text-align:center;margin-top:16px}.code{font:900 26px ui-monospace,monospace;letter-spacing:2px;color:#8b100e;overflow-wrap:anywhere}.actions,.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions button,.tabs button{font-size:14px;padding:12px}.tabs{margin:18px 0}.tabs button{margin:0;background:#8b4a20}.tabs button.active{background:var(--r)}.data{display:grid;grid-template-columns:130px 1fr;gap:8px;text-align:left;font-size:14px;margin-top:12px}.data b{color:#70421c}.pill{display:inline-block;border-radius:20px;padding:5px 12px;font-weight:900;font-size:12px;background:#e7f6e9;color:#176b35}.pill.used{background:#ffe3df;color:#a01810}.foot{text-align:center;color:#fff1c8;font-size:12px;margin:18px 0}
-
 .stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}
 .stat{background:#fff7df;border:1px solid #e1c46e;border-radius:11px;padding:11px}
 .stat span{display:block;font-size:12px;color:#765c43;font-weight:700}
@@ -9,8 +8,6 @@
 .daily-table{width:100%;border-collapse:collapse;font-size:13px;background:white;border-radius:9px;overflow:hidden}
 .daily-table th,.daily-table td{padding:9px 7px;border-bottom:1px solid #eadcae;text-align:left;white-space:nowrap}
 .daily-table th{background:#71070d;color:#fff7df}
-
-
 .money-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}
 .money-card{background:#fff7df;border:1px solid #e1c46e;border-radius:11px;padding:11px}
 .money-card span{display:block;font-size:12px;color:#765c43;font-weight:700}
@@ -20,12 +17,10 @@
 .sales-form .field-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 .profit-preview{background:#e7f6e9;border-radius:10px;padding:12px;margin-top:12px;font-weight:900;color:#176b35}
 @media(max-width:390px){.sales-form .field-grid{grid-template-columns:1fr}}
-
 </style></head><body><main>
 <header class="head"><h1>EKAMRA FOOD BOX</h1><p>STAFF ADMIN DASHBOARD</p></header>
 <section class="card" id="loginCard"><h2>Staff Login</h2><label>Staff email</label><input id="email" type="email" value="jmassocietes@gmail.com" autocomplete="username"><label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Your Supabase account password"><button id="loginBtn">LOGIN SECURELY</button><p class="status" id="loginStatus"></p><p class="muted">Only the authorised staff email can generate and redeem codes. Password is sent directly to Supabase Auth.</p></section>
 <section class="card hidden" id="dashboard"><div class="actions"><div><b>STAFF ACCOUNT</b><div class="small" id="staffEmail"></div></div><button class="secondary" id="logoutBtn" style="margin:0">LOG OUT</button></div>
-
 <section class="box" id="statsPanel" style="border-style:solid;text-align:left">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
     <h2 style="margin:0">Business Overview</h2>
@@ -44,7 +39,6 @@
   <div style="overflow-x:auto"><table class="daily-table"><thead><tr><th>Date</th><th>Orders</th><th>Coupons</th><th>Redeemed</th></tr></thead><tbody id="dailyRows"><tr><td colspan="4">Loading...</td></tr></tbody></table></div>
   <p class="status" id="statsStatus" aria-live="polite"></p>
 </section>
-
 <section class="box" id="salesPanel" style="border-style:solid;text-align:left;margin-top:18px">
  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0">Sales & Profit Overview</h2><button id="refreshSales" class="secondary" style="width:auto;margin:0;padding:9px 14px">REFRESH</button></div>
  <p class="small">Amounts in Indian Rupees (₹). Enter each confirmed order once.</p>
@@ -92,12 +86,11 @@ $("waBtn").onclick=()=>{let msg="Your EKAMRA FOOD BOX order is confirmed! One-ti
 $("verifyBtn").onclick=async()=>{let code=$("couponInput").value.trim().toUpperCase();if(!code)return $("verifyStatus").textContent="Enter coupon code."; $("verifyBtn").disabled=true;$("verifyStatus").textContent="Checking…";$("couponBox").classList.add("hidden");let {data,error}=await sb.rpc("verify_ekamra_coupon",{p_coupon_code:code});$("verifyBtn").disabled=false;if(error)return $("verifyStatus").textContent=error.message;if(!data?.length)return $("verifyStatus").textContent="Coupon not found. Check the code.";currentCoupon=data[0];$("vCoupon").textContent=currentCoupon.coupon_code;$("vPrize").textContent=currentCoupon.prize;$("vPhone").textContent=currentCoupon.customer_phone;$("vCreated").textContent=new Date(currentCoupon.created_at).toLocaleString("en-IN");$("vRedeemed").textContent=currentCoupon.redeemed_at?new Date(currentCoupon.redeemed_at).toLocaleString("en-IN"):"Not redeemed";let used=!!currentCoupon.redeemed_at;$("couponBadge").textContent=used?"ALREADY REDEEMED":"VALID • NOT REDEEMED";$("couponBadge").className=used?"pill used":"pill";$("redeemBtn").classList.toggle("hidden",used);$("verifyStatus").textContent=used?"Coupon already used.":"Coupon found. Check customer/order details before redeeming.";$("couponBox").classList.remove("hidden")};
 $("redeemBtn").onclick=async()=>{if(!currentCoupon||!confirm("Confirm offer has been given? This cannot be undone."))return;$("redeemBtn").disabled=true;let {data,error}=await sb.rpc("redeem_ekamra_coupon",{p_coupon_code:currentCoupon.coupon_code});$("redeemBtn").disabled=false;if(error)return $("verifyStatus").textContent=error.message;if(!data?.length)return $("verifyStatus").textContent="Not redeemed. It may already be used.";currentCoupon.redeemed_at=data[0].redeemed_at;$("vRedeemed").textContent=new Date(data[0].redeemed_at).toLocaleString("en-IN");$("couponBadge").textContent="ALREADY REDEEMED";$("couponBadge").className="pill used";$("redeemBtn").classList.add("hidden");$("verifyStatus").textContent="Coupon successfully marked as redeemed.";loadStats()};
 async function loadStats(){
-  if(!sb){$("statsStatus").textContent="Supabase settings are missing.";return}
-  $("refreshStats").disabled=true;$("statsStatus").textContent="Updating business summary...";
-  const [summary,daily]=await Promise.all([
-    sb.rpc("ekamra_staff_dashboard_summary"),
-    sb.rpc("ekamra_staff_daily_summary",{p_days:7})
-  ]);
+if(!sb){$("statsStatus").textContent="Supabase settings are missing.";return}
+$("refreshStats").disabled=true;$("statsStatus").textContent="Updating business summary...";
+const [summary,daily]=await Promise.all([
+sb.rpc("ekamra_staff_dashboard_summary"),
+sb.rpc("ekamra_staff_daily_summary",{p_days:7})]);
   $("refreshStats").disabled=false;
   if(summary.error){$("statsStatus").textContent="Summary error: "+summary.error.message;return}
   if(daily.error){$("statsStatus").textContent="Daily report error: "+daily.error.message;return}
@@ -111,11 +104,7 @@ async function loadStats(){
   $("todayRedeemed").textContent=s.today_redeemed??0;
   const rows=daily.data||[];
   $("dailyRows").innerHTML=rows.length?rows.map(r=>"<tr><td>"+new Date(r.day+"T00:00:00+05:30").toLocaleDateString("en-IN")+"</td><td>"+r.orders+"</td><td>"+r.coupons+"</td><td>"+r.redeemed+"</td></tr>").join(""):'<tr><td colspan="4">No activity in this period.</td></tr>';
-  $("statsStatus").textContent="Updated successfully.";
-}
-$("refreshStats").onclick=loadStats;
-
-
+  $("statsStatus").textContent="Updated successfully.";}$("refreshStats").onclick=loadStats;
 const inr=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(Number(n||0));
 function updateProfitPreview(){const a=Number($('saleAmount').value||0),c=['foodCost','packCost','deliveryCost','otherCost'].reduce((s,id)=>s+Number($(id).value||0),0);$('profitPreview').textContent=inr(a-c)}
 ['saleAmount','foodCost','packCost','deliveryCost','otherCost'].forEach(id=>$(id).addEventListener('input',updateProfitPreview));
