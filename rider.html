@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#71070d"><title>EKAMRA FOOD BOX Rider Portal</title>
+<style>
+:root{--red:#c91f19;--gold:#f8cf48;--cream:#fff7df;--maroon:#71070d;--ink:#3b130d}
+*{box-sizing:border-box}body{margin:0;padding:16px 12px;min-height:100vh;font-family:system-ui,Arial;background:linear-gradient(145deg,#65050a,#a91517 60%,#ed9d25);color:var(--ink)}
+main{max-width:560px;margin:auto}.head{text-align:center;background:var(--maroon);border:3px solid var(--gold);border-radius:18px;padding:16px;color:var(--gold)}
+.logo{width:105px;height:105px;object-fit:contain;border-radius:50%;display:block;margin:0 auto 8px}
+.card{background:var(--cream);border:3px solid var(--gold);border-radius:18px;padding:17px;margin-top:15px;box-shadow:0 7px 0 #4c0508}
+h1{font-size:22px;margin:0}h2{color:var(--maroon);margin:0 0 12px;font-size:20px}
+label{display:block;font-weight:800;font-size:13px;margin:12px 0 5px}
+input{width:100%;padding:13px;border:2px solid #d7a735;border-radius:10px;font-size:16px}
+button{width:100%;border:0;border-radius:28px;padding:13px 15px;margin-top:12px;background:var(--red);color:white;font-size:14px;font-weight:900}
+button:disabled{opacity:.55}.secondary{background:#6b120f}.green{background:#16834a}
+.small{font-size:12px;color:#765c43;line-height:1.5}.status{font-weight:800;color:#8c160f;min-height:20px;font-size:13px}
+.hidden{display:none!important}.pill{display:inline-block;padding:5px 11px;border-radius:20px;background:#e7f6e9;color:#176b35;font-size:12px;font-weight:900}
+.order{background:white;border:1px solid #e1c46e;border-radius:13px;padding:14px;margin-top:12px}
+.order h3{margin:0 0 8px;color:var(--maroon)}.row{display:flex;justify-content:space-between;gap:12px;margin:6px 0;font-size:13px}
+a{color:#8b100e;font-weight:800}.foot{text-align:center;color:#fff1c8;font-size:12px;margin:16px}
+</style></head><body><main>
+<header class="head"><img class="logo" src="ekamra-logo.png" alt="EKAMRA FOOD BOX"><h1>EKAMRA FOOD BOX</h1><p style="margin:6px 0 0;color:#fff1c8;font-weight:800;letter-spacing:2px">DELIVERY PARTNER PORTAL</p></header>
+<section class="card" id="authCard">
+ <h2>Rider Login / Registration</h2>
+ <div id="signupFields">
+  <label for="fullName">Full name</label><input id="fullName" maxlength="80" placeholder="Your full name">
+  <label for="phone">Mobile number</label><input id="phone" type="tel" maxlength="15" placeholder="10-digit mobile number">
+  <label for="vehicle">Vehicle number</label><input id="vehicle" maxlength="20" placeholder="OD-02-AB-1234">
+ </div>
+ <label for="email">Email address</label><input id="email" type="email" autocomplete="username" placeholder="Your email">
+ <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters">
+ <button id="signupBtn">REGISTER AS RIDER</button><button id="loginBtn" class="secondary">LOGIN</button>
+ <p class="small">Registration requires staff approval before you can go online or receive orders. Use your own email and never share your password.</p>
+ <p class="status" id="authStatus"></p>
+</section>
+<section class="card hidden" id="portal">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b id="riderName">Rider</b><div class="small" id="riderPhone"></div></div><button id="logoutBtn" class="secondary" style="width:auto;margin:0">LOG OUT</button></div>
+ <div id="pendingBox" class="order hidden"><span class="pill">APPROVAL PENDING</span><p>Your registration has been sent to EKAMRA FOOD BOX staff. You can go online after staff approves your account.</p></div>
+ <div id="approvedBox" class="hidden">
+  <div class="order">
+   <div class="row"><b>Rider status</b><span class="pill" id="onlineLabel">OFFLINE</span></div>
+   <button id="onlineBtn" class="green">GO ONLINE & SHARE LOCATION</button>
+   <button id="offlineBtn" class="secondary">GO OFFLINE</button>
+   <p class="small">Keep this page open while on duty. GPS is shared only while you are online. Orders refresh about every 12 seconds.</p>
+   <p class="status" id="gpsStatus"></p>
+  </div>
+  <h2 style="margin-top:18px">My Deliveries</h2>
+  <div id="orders"><p class="small">No delivery assigned yet.</p></div>
+ </div>
+ <p class="status" id="portalStatus"></p>
+</section>
+<p class="foot">Private rider portal • EKAMRA FOOD BOX</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://dvjvzlozfdyiqdnkirkj.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_SlM0kb4utNLCwQYfuhiN8A_Xj6ZrFe9";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const $=id=>document.getElementById(id);
+let currentUser=null,watchId=null,orderTimer=null,isApproved=false,isOnline=false;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(Number(n||0));
+function showPortal(){ $('authCard').classList.add('hidden');$('portal').classList.remove('hidden');}
+async function loadProfile(){
+ const {data,error}=await sb.rpc('ekamra_rider_get_profile');
+ if(error){$('portalStatus').textContent=error.message;return}
+ if(!data||!data.length){$('portalStatus').textContent='Rider profile not found. Please register again or contact staff.';return}
+ const p=data[0];isApproved=p.is_approved;isOnline=p.is_online;
+ $('riderName').textContent=p.full_name;$('riderPhone').textContent=p.phone+' • '+p.vehicle_number;
+ $('pendingBox').classList.toggle('hidden',isApproved);$('approvedBox').classList.toggle('hidden',!isApproved);
+ $('onlineLabel').textContent=isOnline?'ONLINE':'OFFLINE';
+ $('onlineBtn').disabled=isOnline;$('offlineBtn').disabled=!isOnline;
+ if(isApproved&&isOnline)startGpsAndOrders();else stopGpsAndOrders();
+}
+async function restore(){
+ const {data}=await sb.auth.getSession();
+ if(data.session){currentUser=data.session.user;showPortal();await loadProfile();}
+}
+$('signupBtn').onclick=async()=>{
+ const fullName=$('fullName').value.trim(),phone=$('phone').value.replace(/\D/g,''),vehicle=$('vehicle').value.trim();
+ const email=$('email').value.trim().toLowerCase(),password=$('password').value;
+ if(fullName.length<2)return $('authStatus').textContent='Enter your full name.';
+ if(phone.length!==10)return $('authStatus').textContent='Enter a valid 10-digit mobile number.';
+ if(vehicle.length<4)return $('authStatus').textContent='Enter your bike/scooter registration number.';
+ if(!email||password.length<8)return $('authStatus').textContent='Enter email and password of at least 8 characters.';
+ $('signupBtn').disabled=true;
+ const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name:fullName,phone,vehicle_number:vehicle}}});
+ $('signupBtn').disabled=false;
+ if(error)return $('authStatus').textContent=error.message;
+ if(data.session){currentUser=data.user;showPortal();await loadProfile();}
+ else $('authStatus').textContent='Registration submitted. Verify your email if Supabase asks, then log in. Staff approval is also required.';
+};
+$('loginBtn').onclick=async()=>{
+ const email=$('email').value.trim().toLowerCase(),password=$('password').value;
+ if(!email||!password)return $('authStatus').textContent='Enter email and password.';
+ $('loginBtn').disabled=true;const {data,error}=await sb.auth.signInWithPassword({email,password});$('loginBtn').disabled=false;
+ if(error)return $('authStatus').textContent=error.message;
+ currentUser=data.user;showPortal();await loadProfile();
+};
+async function sendLocation(pos){
+ const {latitude,longitude,accuracy}=pos.coords;
+ const {error}=await sb.rpc('ekamra_rider_update_location',{p_latitude:latitude,p_longitude:longitude,p_accuracy_m:accuracy});
+ $('gpsStatus').textContent=error?'GPS update error: '+error.message:'Location updated. You are visible for nearby dispatch.';
+}
+function startGpsAndOrders(){
+ if(!isApproved||!isOnline)return;
+ if(!navigator.geolocation){$('gpsStatus').textContent='This browser does not support GPS.';return}
+ if(watchId===null){
+  watchId=navigator.geolocation.watchPosition(sendLocation,e=>{$('gpsStatus').textContent='GPS permission/error: '+e.message;},{enableHighAccuracy:true,maximumAge:10000,timeout:20000});
+ }
+ if(!orderTimer){loadOrders();orderTimer=setInterval(loadOrders,12000);}
+}
+function stopGpsAndOrders(){
+ if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;}
+ if(orderTimer){clearInterval(orderTimer);orderTimer=null;}
+}
+$('onlineBtn').onclick=async()=>{
+ if(!navigator.geolocation)return $('gpsStatus').textContent='GPS is not available on this device.';
+ $('onlineBtn').disabled=true;
+ const {error}=await sb.rpc('ekamra_rider_set_online',{p_online:true});
+ if(error){$('onlineBtn').disabled=false;return $('gpsStatus').textContent=error.message;}
+ isOnline=true;$('onlineLabel').textContent='ONLINE';$('offlineBtn').disabled=false;
+ startGpsAndOrders();
+};
+$('offlineBtn').onclick=async()=>{
+ $('offlineBtn').disabled=true;stopGpsAndOrders();
+ const {error}=await sb.rpc('ekamra_rider_set_online',{p_online:false});
+ if(error){$('gpsStatus').textContent=error.message;return}
+ isOnline=false;$('onlineLabel').textContent='OFFLINE';$('onlineBtn').disabled=false;
+ $('gpsStatus').textContent='You are offline. Location sharing stopped.';
+};
+async function loadOrders(){
+ const {data,error}=await sb.rpc('ekamra_rider_my_orders');
+ if(error){$('portalStatus').textContent=error.message;return}
+ const rows=data||[];
+ $('orders').innerHTML=rows.length?rows.map(o=>{
+  const nav='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(o.delivery_lat+','+o.delivery_lng);
+  let action='';
+  if(o.status==='assigned')action='<button class="green" data-pick="'+o.id+'">MARK FOOD PICKED UP</button>';
+  if(o.status==='picked_up')action='<label>Customer 4-digit delivery PIN</label><input id="pin_'+o.id+'" inputmode="numeric" maxlength="4" placeholder="Ask customer for PIN"><button data-deliver="'+o.id+'">CONFIRM DELIVERY</button>';
+  return '<article class="order"><h3>'+esc(o.order_reference)+'</h3><div class="row"><b>Status</b><span class="pill">'+esc(o.status.toUpperCase())+'</span></div><div class="row"><b>Rider payout</b><b>'+inr(o.rider_payout)+'</b></div><p>'+esc(o.delivery_address)+'</p><p class="small">Customer: '+esc(o.customer_phone||'Not provided')+'</p><a target="_blank" rel="noopener" href="'+nav+'">OPEN GOOGLE MAPS DIRECTIONS</a>'+action+'</article>';
+ }).join(''):'<p class="small">No delivery assigned yet. Stay online and keep GPS enabled.</p>';
+ document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>updateOrder(b.dataset.pick,'picked_up'));
+ document.querySelectorAll('[data-deliver]').forEach(b=>b.onclick=()=>updateOrder(b.dataset.deliver,'delivered'));
+}
+async function updateOrder(id,status){
+ let pin=null;if(status==='delivered'){pin=$('pin_'+id).value.trim();if(!/^\d{4}$/.test(pin))return $('portalStatus').textContent='Enter the 4-digit customer PIN.';}
+ const {error}=await sb.rpc('ekamra_rider_update_delivery_status',{p_delivery_id:id,p_new_status:status,p_delivery_pin:pin});
+ $('portalStatus').textContent=error?error.message:(status==='picked_up'?'Order marked picked up.':'Delivery completed. Rider payout recorded in the delivery record.');
+ if(!error)loadOrders();
+}
+$('logoutBtn').onclick=async()=>{stopGpsAndOrders();await sb.auth.signOut();currentUser=null;$('portal').classList.add('hidden');$('authCard').classList.remove('hidden');};
+restore();
+</script></body></html>
