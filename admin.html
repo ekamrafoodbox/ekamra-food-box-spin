@@ -97,17 +97,23 @@
   <h2 style="margin:0">Delivery Dispatch</h2>
   <button id="refreshDelivery" class="secondary" style="width:auto;margin:0;padding:9px 14px">REFRESH</button>
  </div>
- <p class="small">Create a delivery after confirming the customer order. The closest approved, online rider with a fresh GPS location and no active delivery will be assigned automatically.</p><p><a href="rider.html" target="_blank" rel="noopener" style="font-weight:900;color:#8b100e">OPEN RIDER PORTAL
+ <p class="small">Create a delivery after confirming the customer order. Dispatch selects the closest approved, online rider with GPS updated in the last 3 minutes and no active delivery.</p>
+ <p><a href="rider.html" target="_blank" rel="noopener" style="font-weight:900;color:#8b100e">OPEN RIDER PORTAL</a></p>
+ <p class="small"><b>Kitchen GPS:</b> 20.235750, 85.835472. Rider-to-kitchen distance below is straight-line GPS distance.</p>
  <div class="sales-form">
   <label for="dOrder">Order ID</label><input id="dOrder" maxlength="60" placeholder="Same confirmed order ID">
   <label for="dPhone">Customer mobile</label><input id="dPhone" type="tel" maxlength="15" placeholder="WhatsApp number">
   <label for="dAddress">Delivery address / landmark</label><input id="dAddress" maxlength="250" placeholder="House, street, landmark, area">
+  <p class="small">Enter the customer's pin coordinates. For accurate results, open the customer's address in Google Maps, long-press the exact delivery point, then copy the latitude and longitude. The GPS button below works only if this device is physically at the customer location.</p>
   <div class="field-grid">
-   <div><label for="dLat">Delivery latitude</label><input id="dLat" type="number" step="any" placeholder="e.g. 20.24"></div>
-   <div><label for="dLng">Delivery longitude</label><input id="dLng" type="number" step="any" placeholder="e.g. 85.84"></div>
+   <div><label for="dLat">Customer latitude</label><input id="dLat" type="number" step="any" placeholder="e.g. 20.24"></div>
+   <div><label for="dLng">Customer longitude</label><input id="dLng" type="number" step="any" placeholder="e.g. 85.84"></div>
    <div><label for="dFee">Customer delivery fee (₹)</label><input id="dFee" type="number" min="0" step="0.01" value="0"></div>
    <div><label for="dPayout">Rider payment per delivery (₹)</label><input id="dPayout" type="number" min="1" step="0.01" placeholder="Enter agreed payout"></div>
   </div>
+  <button type="button" id="useCustomerGpsBtn" class="secondary">USE THIS DEVICE GPS FOR CUSTOMER LOCATION</button>
+  <p class="status" id="customerGpsStatus" aria-live="polite"></p>
+  <p><a id="customerMapLink" class="hidden" target="_blank" rel="noopener">OPEN CUSTOMER LOCATION IN GOOGLE MAPS</a></p>
   <button id="createDeliveryBtn">FIND NEAREST RIDER & ASSIGN</button>
   <p class="status" id="deliveryStatus" aria-live="polite"></p>
   <div class="box hidden" id="deliveryResult">
@@ -116,7 +122,7 @@
     <b>Order</b><span id="drOrder"></span>
     <b>Rider</b><span id="drRider"></span>
     <b>Rider phone</b><span id="drPhone"></span>
-    <b>Distance</b><span id="drDistance"></span>
+    <b>Rider to customer</b><span id="drDistance"></span>
     <b>Rider payout</b><span id="drPayout"></span>
     <b>Customer delivery PIN</b><span id="drOtp" class="code"></span>
    </div>
@@ -124,7 +130,7 @@
   </div>
  </div>
  <h3 style="color:#71070d;margin:18px 0 8px">Rider Applications & Availability</h3>
- <div style="overflow-x:auto"><table class="daily-table"><thead><tr><th>Rider</th><th>Phone</th><th>Status</th><th>Action</th></tr></thead><tbody id="riderRows"><tr><td colspan="4">Loading...</td></tr></tbody></table></div>
+ <div style="overflow-x:auto"><table class="daily-table"><thead><tr><th>Rider</th><th>Phone</th><th>Status</th><th>From kitchen</th><th>GPS updated</th><th>Action</th></tr></thead><tbody id="riderRows"><tr><td colspan="6">Loading...</td></tr></tbody></table></div>
  <h3 style="color:#71070d;margin:18px 0 8px">Recent Deliveries</h3>
  <div style="overflow-x:auto"><table class="daily-table"><thead><tr><th>Order</th><th>Rider</th><th>Status</th><th>Payout</th><th>Action</th></tr></thead><tbody id="deliveryRows"><tr><td colspan="4">Loading...</td></tr></tbody></table></div>
 </section>
@@ -281,7 +287,7 @@ async function loadDeliveryAdmin(){
  if(!sb)return;
  $('refreshDelivery').disabled=true;
  const [riders,orders]=await Promise.all([
-  sb.rpc('ekamra_staff_list_riders'),
+  sb.rpc('ekamra_staff_list_riders_geo'),
   sb.rpc('ekamra_staff_list_deliveries',{p_limit:20})
  ]);
  $('refreshDelivery').disabled=false;
@@ -290,9 +296,13 @@ async function loadDeliveryAdmin(){
  const rr=riders.data||[];
  $('riderRows').innerHTML=rr.length?rr.map(r=>{
   const status=!r.is_approved?'PENDING APPROVAL':(r.is_online?'ONLINE':'OFFLINE');
-  const action=!r.is_approved?'<button data-approve="'+safeText(r.user_id)+'" class="green" style="margin:0;padding:7px">APPROVE</button>':'<span class="small">'+(r.last_seen?new Date(r.last_seen).toLocaleString('en-IN'):'No GPS yet')+'</span>';
-  return '<tr><td>'+safeText(r.full_name)+'</td><td>'+safeText(r.phone)+'</td><td>'+status+'</td><td>'+action+'</td></tr>';
- }).join(''):'<tr><td colspan="4">No rider applications yet.</td></tr>';
+  const fresh=!!r.gps_is_fresh;
+  const dist=r.kitchen_distance_km==null?'No GPS':Number(r.kitchen_distance_km).toFixed(2)+' km';
+  const gpsTime=r.last_seen?new Date(r.last_seen).toLocaleString('en-IN')+(fresh?' • FRESH':' • STALE'):'No GPS yet';
+  const map=(r.latitude!=null&&r.longitude!=null)?'<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(r.latitude+','+r.longitude)+'">VIEW MAP</a>':'';
+  const action=!r.is_approved?'<button data-approve="'+safeText(r.user_id)+'" class="green" style="margin:0;padding:7px">APPROVE</button>':map;
+  return '<tr><td>'+safeText(r.full_name)+'</td><td>'+safeText(r.phone)+'</td><td>'+status+'</td><td>'+dist+'</td><td>'+safeText(gpsTime)+'</td><td>'+action+'</td></tr>';
+ }).join(''):'<tr><td colspan="6">No rider applications yet.</td></tr>';
  document.querySelectorAll('[data-approve]').forEach(b=>b.onclick=async()=>{
   b.disabled=true;const {error}=await sb.rpc('ekamra_staff_review_rider',{p_rider_id:b.dataset.approve,p_approved:true});
   $('deliveryStatus').textContent=error?'Approval failed: '+error.message:'Rider approved successfully.';
@@ -309,6 +319,24 @@ async function loadDeliveryAdmin(){
  });
 }
 $('refreshDelivery').onclick=loadDeliveryAdmin;
+const KITCHEN_LAT=20.235750,KITCHEN_LNG=85.835472;
+function updateCustomerMapLink(){
+ const lat=$('dLat').value.trim(),lng=$('dLng').value.trim(),address=$('dAddress').value.trim();
+ const a=$('customerMapLink');
+ if(lat!==''&&lng!==''&&Number.isFinite(Number(lat))&&Number.isFinite(Number(lng))){a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(lat+','+lng);a.classList.remove('hidden');}
+ else if(address.length>=5){a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(address+', Bhubaneswar, Odisha');a.classList.remove('hidden');}
+ else a.classList.add('hidden');
+}
+['dLat','dLng','dAddress'].forEach(id=>$(id).addEventListener('input',updateCustomerMapLink));
+$('useCustomerGpsBtn').onclick=()=>{
+ if(!navigator.geolocation){$('customerGpsStatus').textContent='GPS is not available in this browser.';return;}
+ $('useCustomerGpsBtn').disabled=true;$('customerGpsStatus').textContent='Waiting for device GPS permission...';
+ navigator.geolocation.getCurrentPosition(pos=>{
+  $('dLat').value=pos.coords.latitude.toFixed(7);$('dLng').value=pos.coords.longitude.toFixed(7);
+  $('customerGpsStatus').textContent='Coordinates captured. Use only if this device is physically at the customer delivery address.';
+  updateCustomerMapLink();$('useCustomerGpsBtn').disabled=false;
+ },err=>{$('customerGpsStatus').textContent='Could not get GPS: '+err.message;$('useCustomerGpsBtn').disabled=false;},{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+};
 $('createDeliveryBtn').onclick=async()=>{
  const order=$('dOrder').value.trim(),phone=$('dPhone').value.replace(/\D/g,''),address=$('dAddress').value.trim();
  const lat=Number($('dLat').value),lng=Number($('dLng').value),fee=Number($('dFee').value||0),payout=Number($('dPayout').value);
@@ -332,7 +360,7 @@ $('createDeliveryBtn').onclick=async()=>{
  $('drOrder').textContent=order;
  $('drRider').textContent=d.rider_name||'No rider online yet';
  $('drPhone').textContent=d.rider_phone||'Try dispatch again after a rider goes online';
- $('drDistance').textContent=d.distance_km==null?'Not assigned':Number(d.distance_km).toFixed(2)+' km';
+ $('drDistance').textContent=d.distance_km==null?'Not assigned':Number(d.distance_km).toFixed(2)+' km (rider to customer, straight-line)';
  $('drPayout').textContent=inr(payout);
  $('drOtp').textContent=d.delivery_pin||'Generated after assignment';
  $('deliveryStatus').textContent=d.status==='assigned'?'Nearest available rider assigned. Share delivery PIN with customer.':'Delivery saved. No eligible rider is online; use REFRESH after a rider comes online and contact staff to retry assignment.';
