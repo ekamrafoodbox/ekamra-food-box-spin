@@ -39,7 +39,10 @@ a{color:#8b100e;font-weight:800}.foot{text-align:center;color:#fff1c8;font-size:
 <div id="approvedBox" class="hidden"><div class="order">
 <div class="row"><b>Rider status</b><span class="pill" id="onlineLabel">OFFLINE</span></div>
 <button id="onlineBtn" class="green">GO ONLINE & SHARE LOCATION</button><button id="offlineBtn" class="secondary">GO OFFLINE</button>
-<p class="small">Keep this page open while on duty. GPS is shared only while online. Orders refresh about every 12 seconds.</p><p class="status" id="gpsStatus" role="status"></p>
+<p class="small">Keep this page open while on duty. GPS is shared only while online. Orders refresh about every 12 seconds.</p>
+<div class="row"><b>Distance from EKAMRA kitchen</b><strong id="kitchenDistance">Waiting for GPS</strong></div>
+<p><a id="kitchenMapLink" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=20.235750%2C85.835472">DIRECTIONS TO KITCHEN</a></p>
+<p class="status" id="gpsStatus" role="status"></p>
 </div><h2 style="margin-top:18px">My Deliveries</h2><div id="orders"><p class="small">No delivery assigned yet.</p></div></div>
 <p class="status" id="portalStatus" role="status"></p>
 </section><p class="foot">Private rider portal • EKAMRA FOOD BOX</p>
@@ -51,7 +54,8 @@ const SUPABASE_URL='https://dvjvzlozfdyiqdnkirkj.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_SlM0kb4utNLCwQYfuhiN8A_Xj6ZrFe9';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const $=id=>document.getElementById(id);
-let currentUser=null,watchId=null,orderTimer=null,isApproved=false,isOnline=false,locationBusy=false;
+let currentUser=null,watchId=null,orderTimer=null,isApproved=false,isOnline=false,locationBusy=false,lastGps=null;
+const KITCHEN_LAT=20.235750,KITCHEN_LNG=85.835472;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inr=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(Number(n||0));
 function showAuth(message=''){ $('portal').classList.add('hidden');$('authCard').classList.remove('hidden');if(message)$('authStatus').textContent=message; }
@@ -95,8 +99,14 @@ $('loginBtn').onclick=async()=>{
  try{const {data,error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;currentUser=data.user;showPortal();await loadProfile();}
  catch(e){$('authStatus').textContent='Login failed: '+e.message;}finally{setBusy($('loginBtn'),false);}
 };
+function distanceKm(lat1,lon1,lat2,lon2){
+ const rad=v=>v*Math.PI/180,R=6371,dLat=rad(lat2-lat1),dLon=rad(lon2-lon1);
+ const a=Math.sin(dLat/2)**2+Math.cos(rad(lat1))*Math.cos(rad(lat2))*Math.sin(dLon/2)**2;
+ return 2*R*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
 async function sendLocation(pos){
- const {latitude,longitude,accuracy}=pos.coords;
+ const {latitude,longitude,accuracy}=pos.coords;lastGps={latitude,longitude};
+ $('kitchenDistance').textContent=distanceKm(latitude,longitude,KITCHEN_LAT,KITCHEN_LNG).toFixed(2)+' km (straight-line)';
  const {error}=await sb.rpc('ekamra_rider_update_location',{p_latitude:latitude,p_longitude:longitude,p_accuracy_m:accuracy});
  $('gpsStatus').textContent=error?'GPS update error: '+error.message:'Location updated. You are visible for nearby dispatch.';
 }
@@ -134,7 +144,8 @@ async function loadOrders(){
   const nav=o.delivery_lat!=null&&o.delivery_lng!=null?'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(o.delivery_lat+','+o.delivery_lng):'';
   let action='';if(o.status==='assigned')action='<button class="green" data-pick="'+esc(o.id)+'">MARK FOOD PICKED UP</button>';
   if(o.status==='picked_up')action='<label>Customer 4-digit delivery PIN</label><input id="pin_'+esc(o.id)+'" inputmode="numeric" maxlength="4" placeholder="Ask customer for PIN"><button data-deliver="'+esc(o.id)+'">CONFIRM DELIVERY</button>';
-  return '<article class="order"><h3>'+esc(o.order_reference)+'</h3><div class="row"><b>Status</b><span class="pill">'+esc(String(o.status||'').toUpperCase())+'</span></div><div class="row"><b>Rider payout</b><b>'+inr(o.rider_payout)+'</b></div><p>'+esc(o.delivery_address)+'</p><p class="small">Customer: '+esc(o.customer_phone||'Not provided')+'</p>'+(nav?'<a target="_blank" rel="noopener" href="'+nav+'">OPEN GOOGLE MAPS DIRECTIONS</a>':'<p class="small">Map coordinates not available for this order.</p>')+action+'</article>';
+  const customerDistance=(lastGps&&o.delivery_lat!=null&&o.delivery_lng!=null)?'<p class="small"><b>Your distance to customer:</b> '+distanceKm(lastGps.latitude,lastGps.longitude,o.delivery_lat,o.delivery_lng).toFixed(2)+' km (straight-line)</p>':'';
+  return '<article class="order"><h3>'+esc(o.order_reference)+'</h3><div class="row"><b>Status</b><span class="pill">'+esc(String(o.status||'').toUpperCase())+'</span></div><div class="row"><b>Rider payout</b><b>'+inr(o.rider_payout)+'</b></div><p>'+esc(o.delivery_address)+'</p><p class="small">Customer: '+esc(o.customer_phone||'Not provided')+'</p>'+(nav?'<a target="_blank" rel="noopener" href="'+nav+'">OPEN GOOGLE MAPS DIRECTIONS</a>':'<p class="small">Map coordinates not available for this order.</p>')+customerDistance+action+'</article>';
  }).join(''):'<p class="small">No delivery assigned yet. Stay online and keep GPS enabled.</p>';
  document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>updateOrder(b.dataset.pick,'picked_up'));
  document.querySelectorAll('[data-deliver]').forEach(b=>b.onclick=()=>updateOrder(b.dataset.deliver,'delivered'));
